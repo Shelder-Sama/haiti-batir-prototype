@@ -1,6 +1,7 @@
 # Jacmel : Bâtir ensemble
 
-Jeu éducatif de gestion territoriale, ultra-léger (HTML + CSS + JavaScript vanilla, Leaflet embarqué, Canvas 2D).
+Jeu éducatif de gestion territoriale, ultra-léger (HTML + CSS + JavaScript vanilla).
+Vue 3D isométrique stylisée avec Three.js, et carte 2D Leaflet en repli pour les machines sans WebGL.
 Vous incarnez le maire de la commune de **Jacmel** (Sud-Est, Haïti).
 
 ## Lancer le jeu
@@ -10,7 +11,10 @@ python3 -m http.server 8000
 ```
 
 puis ouvrez http://localhost:8000. On peut aussi ouvrir `index.html` directement (les données sont alors lues depuis `data/commune.js`).
-Le fond de carte OpenStreetMap demande une connexion ; sans elle, les données de la commune restent affichées.
+Three.js est chargé depuis le CDN jsDelivr, ou depuis `lib/three/` si le CDN est injoignable : le jeu fonctionne hors ligne.
+
+**Vue 3D** : glisser pour déplacer, clic droit pour pivoter, molette pour zoomer (au doigt : 1 doigt déplace, 2 doigts pivotent et zooment).
+Le bouton 🎯 recentre sur le centre historique ; « Vue 2D » bascule vers la carte Leaflet (plus légère), dont le fond OpenStreetMap demande une connexion.
 
 ## Comment jouer
 
@@ -19,7 +23,10 @@ Le fond de carte OpenStreetMap demande une connexion ; sans elle, les données d
 3. **Financer** : prêt bancaire (aval de la tutelle, ≈18 %/an), appel transparent à la diaspora (fonds affectés), konbit citoyen (−40 % de coût sur les chantiers à forte main-d'œuvre).
 4. **Fin du mois** : recettes (FGDCT, CFPB, patente, marché), salaires, entretien, événements (saison cyclonique, carnaval, pénuries…).
 
-Calques : 💧 Eau & risques d'inondation, ⚡ Énergie, 🧺 Flux économiques. Mandat de 24 mois.
+Calques : 💧 Eau & risques d'inondation (zones inondables en surbrillance), ⚡ Énergie (vue de nuit : quartiers desservis, délestages,
+sections rurales au kérosène), 🧺 Flux économiques (pôles lumineux, marchandises des mornes et de la RN4 vers le marché). Mandat de 24 mois.
+
+Les chantiers terminés se voient dans la scène : lampadaires solaires, panneaux sur l'hôpital, reboisement des mornes, zones inondables sécurisées.
 
 ## Données
 

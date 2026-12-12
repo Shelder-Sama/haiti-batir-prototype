@@ -9,7 +9,7 @@
     "notes": [
       "Les lieux nommés existent réellement ; leurs coordonnées sont précises à ~100–300 m près dans le centre-ville et plus approximatives dans les sections rurales (champ approx: true).",
       "Les limites communales sont une enveloppe simplifiée, pas le tracé officiel du CNIGS.",
-      "Les tracés des ravines urbaines sont indicatifs."
+      "Les tracés des ravines urbaines et le trait de côte sont indicatifs."
     ],
     "center": [18.2352, -72.5362],
     "zoom": 16,
@@ -26,6 +26,17 @@
       [18.2330, -72.5110], [18.2345, -72.5200], [18.2338, -72.5262], [18.2322, -72.5310],
       [18.2312, -72.5350], [18.2318, -72.5400], [18.2300, -72.5480], [18.2270, -72.5600],
       [18.2265, -72.5800], [18.2272, -72.5980]
+    ]
+  },
+
+  "coastline": {
+    "name": "Littoral de la baie de Jacmel (d'est en ouest)",
+    "approx": true,
+    "coords": [
+      [18.2290, -72.4850], [18.2300, -72.4900], [18.2295, -72.5000], [18.2330, -72.5110],
+      [18.2345, -72.5200], [18.2338, -72.5262], [18.2322, -72.5310], [18.2312, -72.5350],
+      [18.2318, -72.5400], [18.2300, -72.5480], [18.2270, -72.5600], [18.2265, -72.5800],
+      [18.2272, -72.5980], [18.2290, -72.6200]
     ]
   },
 
