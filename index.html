@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jacmel : Bâtir ensemble — jeu de gestion communale</title>
-  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,6 +20,7 @@
     </div>
     <div class="top-actions">
       <button id="btn-help" class="ghost" title="Aide">?</button>
+      <button id="btn-view" class="ghost" title="Changer de vue">Vue 2D</button>
       <button id="btn-new" class="ghost" title="Recommencer une partie">Nouvelle partie</button>
       <button id="btn-month" class="primary">Fin du mois ▸</button>
     </div>
@@ -58,7 +58,11 @@
     </aside>
 
     <div id="map-wrap">
-      <div id="map" aria-label="Carte de la commune de Jacmel"></div>
+      <div id="map" aria-label="Vue de la commune de Jacmel"></div>
+      <div id="map-tools">
+        <button id="btn-recenter" class="map-btn hidden" title="Recentrer sur le centre historique">🎯 Centre historique</button>
+      </div>
+      <div id="map-controls-hint" class="small hidden">🖱️ Glisser : déplacer · Clic droit : pivoter · Molette : zoomer<br>👆 1 doigt : déplacer · 2 doigts : pivoter/zoomer</div>
       <div id="map-hint">Cliquez sur les lieux marqués <b>?</b> pour enquêter.</div>
     </div>
 
@@ -83,7 +87,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="lib/leaflet/leaflet.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

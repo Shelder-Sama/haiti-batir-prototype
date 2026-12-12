@@ -1,11 +1,11 @@
 /* Jacmel : Bâtir ensemble — prototype jouable.
- * JS vanilla + Leaflet + Canvas 2D. Voir CLAUDE.md pour les règles du projet.
+ * JS vanilla. Rendu : vue 3D isométrique (view3d.js, Three.js) ou carte 2D de repli
+ * (view2d.js, Leaflet + Canvas 2D). Voir CLAUDE.md pour les règles du projet.
  *
  * Organisation du fichier :
  *   1. Contenu de jeu (indicateurs, problèmes cachés, informations, événements)
  *   2. État et sauvegarde
- *   3. Carte Leaflet (fond, lieux, calques thématiques)
- *   4. Animations Canvas (tap-taps, flux d'eau, flux économiques)
+ *   3. Données et choix de la vue (3D ou 2D), marqueurs, calques
  *   5. Mécaniques (enquête, chantiers, financements, fin de mois)
  *   6. Interface (tableau de bord, carnet, chantiers, journal, modales)
  */
@@ -322,25 +322,95 @@
   function phaseIsAction() { return S.discovered.length >= PROBLEMS_TO_UNLOCK; }
 
   // =====================================================================
-  // 3. CARTE LEAFLET
+  // 3. DONNÉES ET VUE (3D Three.js, ou 2D Leaflet en repli)
   // =====================================================================
+  // La vue est un module séparé (view3d.js ou view2d.js) qui expose la même
+  // interface : init(ctx), refreshPlace(id), refreshAll(), setLayers(layers),
+  // setAnim(on), focus(id), recenter(). Toute la logique de jeu reste ici.
 
-  var map, markers = {}, zoneShapes = {}, thematic = {};
+  var View = null;
+  var VIEW_KEY = 'jacmel_vue';
 
   function loadData() {
     // fetch() fonctionne via un serveur local ; en file://, on se rabat sur data/commune.js
     return fetch('data/commune.json')
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .catch(function () {
-        return new Promise(function (resolve, reject) {
-          if (window.COMMUNE_DATA) return resolve(window.COMMUNE_DATA);
-          var s = document.createElement('script');
-          s.src = 'data/commune.js';
-          s.onload = function () { window.COMMUNE_DATA ? resolve(window.COMMUNE_DATA) : reject(new Error('données vides')); };
-          s.onerror = function () { reject(new Error('data/commune.js introuvable')); };
-          document.head.appendChild(s);
+        return loadScript('data/commune.js').then(function () {
+          if (!window.COMMUNE_DATA) throw new Error('données vides');
+          return window.COMMUNE_DATA;
         });
       });
+  }
+
+  function loadScript(src, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script'), done = false;
+      var timer = timeoutMs ? setTimeout(function () { if (!done) { done = true; reject(new Error('délai dépassé : ' + src)); } }, timeoutMs) : null;
+      s.src = src;
+      s.onload = function () { if (!done) { done = true; clearTimeout(timer); resolve(); } };
+      s.onerror = function () { if (!done) { done = true; clearTimeout(timer); reject(new Error('échec : ' + src)); } };
+      document.head.appendChild(s);
+    });
+  }
+  function loadCSS(href) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = href;
+    document.head.appendChild(l);
+  }
+
+  // Three.js r147 : dernière version livrée en script classique (fonctionne en file://,
+  // sans compilation). Chargée depuis le CDN, avec repli sur la copie locale lib/three/.
+  var THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+  function loadThree() {
+    if (window.THREE && window.THREE.MapControls) return Promise.resolve();
+    return loadScript(THREE_CDN + 'build/three.min.js', 8000)
+      .then(function () { return loadScript(THREE_CDN + 'examples/js/controls/OrbitControls.js', 8000); })
+      .catch(function () {
+        return (window.THREE ? Promise.resolve() : loadScript('lib/three/three.min.js'))
+          .then(function () { return window.THREE.MapControls ? null : loadScript('lib/three/OrbitControls.js'); });
+      });
+  }
+
+  function webglAvailable() {
+    try {
+      var c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+    } catch (e) { return false; }
+  }
+
+  function wantedView() {
+    var q = /[?&]vue=(2d|3d)/.exec(location.search);
+    if (q) return q[1];
+    try { return localStorage.getItem(VIEW_KEY) || '3d'; } catch (e) { return '3d'; }
+  }
+
+  function loadView() {
+    function load2D() {
+      loadCSS('lib/leaflet/leaflet.css');
+      return loadScript('lib/leaflet/leaflet.js')
+        .then(function () { return loadScript('view2d.js'); })
+        .then(function () { return window.JacmelView2D; });
+    }
+    if (wantedView() === '2d' || !webglAvailable()) return load2D();
+    return loadThree()
+      .then(function () { return loadScript('view3d.js'); })
+      .then(function () { return window.JacmelView3D; })
+      .catch(function (e) {
+        console.warn('Vue 3D indisponible, repli sur la carte 2D :', e.message);
+        return load2D();
+      });
+  }
+
+  function viewContext() {
+    return {
+      data: DATA, places: PLACES, glyph: GLYPH, problems: PROBLEMS,
+      state: function () { return S; },
+      placeStatus: placeStatus,
+      problemAt: problemAt,
+      markerHTML: markerHTML,
+      onPlaceClick: function (id) { openPlace(id); }
+    };
   }
 
   function indexPlaces() {
@@ -360,137 +430,6 @@
     return [la / coords.length, ln / coords.length];
   }
 
-  function buildMap() {
-    var m = DATA.meta;
-    map = L.map('map', {
-      preferCanvas: true, minZoom: 11, maxZoom: 18, zoomControl: true,
-      maxBounds: L.latLngBounds(m.bounds).pad(0.4)
-    }).setView(m.center, m.zoom);
-
-    var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '© contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-    var tileErrors = 0, tileOk = false;
-    tiles.on('tileload', function () { tileOk = true; });
-    tiles.on('tileerror', function () {
-      if (++tileErrors === 6 && !tileOk) {
-        $('#map-hint').innerHTML = "Fond de carte indisponible (hors ligne) — les données de la commune restent affichées.";
-      }
-    });
-
-    // --- Fond : limites, routes, zones ---
-    L.polygon(DATA.boundary.coords, {
-      color: '#c8102e', weight: 2, dashArray: '6 6', fill: false, interactive: false
-    }).addTo(map);
-
-    var roadStyle = {
-      primary: { color: '#e8a33a', weight: 5, opacity: 0.75 },
-      secondary: { color: '#f0c060', weight: 4, opacity: 0.7 },
-      urban: { color: '#9a8f80', weight: 3, opacity: 0.55 },
-      track: { color: '#a0815a', weight: 2.5, opacity: 0.7, dashArray: '4 5' }
-    };
-    DATA.roads.forEach(function (r) {
-      L.polyline(r.coords, Object.assign({ interactive: true }, roadStyle[r.type] || roadStyle.urban))
-        .bindTooltip(r.name, { sticky: true, className: 'poi-tip' }).addTo(map);
-    });
-
-    var zoneStyle = {
-      flood: { color: '#1f78d1', weight: 1.5, fillOpacity: 0.08 },
-      rural: { color: '#4f8a3a', weight: 1.5, fillOpacity: 0.06, dashArray: '5 5' },
-      heritage: { color: '#8a5a2b', weight: 1.5, fillOpacity: 0.07 }
-    };
-    DATA.zones.forEach(function (z) {
-      var shape = L.polygon(z.coords, zoneStyle[z.kind] || zoneStyle.heritage).addTo(map);
-      shape.on('click', function () { openPlace(z.id); });
-      shape.bindTooltip(z.name, { sticky: true, className: 'poi-tip' });
-      zoneShapes[z.id] = shape;
-    });
-
-    // --- Calques thématiques ---
-    thematic.eau = buildWaterLayer();
-    thematic.energie = buildEnergyLayer();
-    thematic.eco = buildEcoLayer();
-
-    // --- Lieux (marqueurs DOM légers) ---
-    Object.keys(PLACES).forEach(function (id) {
-      var p = PLACES[id];
-      var mk = L.marker([p.lat, p.lng], { icon: placeIcon(id), riseOnHover: true, keyboard: true, title: p.name });
-      mk.on('click', function () { openPlace(id); });
-      mk.bindTooltip(p.name, { direction: 'top', offset: [0, -14], className: 'poi-tip' });
-      mk.addTo(map);
-      markers[id] = mk;
-    });
-
-    syncLayers();
-  }
-
-  function buildWaterLayer() {
-    var g = L.layerGroup();
-    DATA.waterways.forEach(function (w) {
-      var river = w.type === 'river';
-      L.polyline(w.coords, {
-        color: river ? '#1f78d1' : '#4aa3e8', weight: river ? 5 : 3, opacity: 0.85,
-        dashArray: river ? null : '6 4'
-      }).bindTooltip(w.name, { sticky: true, className: 'poi-tip' }).addTo(g);
-    });
-    DATA.zones.filter(function (z) { return z.kind === 'flood'; }).forEach(function (z) {
-      L.polygon(z.coords, { color: '#1f78d1', weight: 0, fillColor: '#1f78d1', fillOpacity: 0.28, interactive: false }).addTo(g);
-    });
-    DATA.pois.filter(function (p) { return p.type === 'water'; }).forEach(function (p) {
-      L.circle([p.lat, p.lng], { radius: 180, color: '#1f78d1', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(g);
-    });
-    return g;
-  }
-
-  function buildEnergyLayer() {
-    var g = L.layerGroup(), E = DATA.energy;
-    E.coverage.forEach(function (c) {
-      L.circle(c.center, { radius: c.radius, color: '#e0a100', weight: 1, fillColor: '#ffd34d', fillOpacity: 0.22 })
-        .bindTooltip(c.name, { sticky: true, className: 'poi-tip' }).addTo(g);
-    });
-    E.offgrid.forEach(function (c) {
-      L.circle(c.center, { radius: c.radius, color: '#555', weight: 1, dashArray: '4 6', fillColor: '#333', fillOpacity: 0.1 })
-        .bindTooltip(c.name, { sticky: true, className: 'poi-tip' }).addTo(g);
-    });
-    E.grid.forEach(function (l) {
-      L.polyline(l.coords, { color: '#e0a100', weight: 3, opacity: 0.9, dashArray: '2 6' })
-        .bindTooltip(l.name, { sticky: true, className: 'poi-tip' }).addTo(g);
-    });
-    return g;
-  }
-
-  function buildEcoLayer() {
-    var g = L.layerGroup(), EC = DATA.economy;
-    EC.hubs.forEach(function (h) {
-      L.circle(h.center, { radius: 120 + 380 * h.weight, color: '#2e9b55', weight: 1, fillColor: '#2e9b55', fillOpacity: 0.18 })
-        .bindTooltip(h.name + ' — pôle économique', { sticky: true, className: 'poi-tip' }).addTo(g);
-    });
-    EC.flows.forEach(function (f) {
-      var coords = flowCoords(f);
-      if (coords) {
-        L.polyline(coords, { color: '#2e9b55', weight: 2, opacity: 0.6 })
-          .bindTooltip(f.name, { sticky: true, className: 'poi-tip' }).addTo(g);
-      }
-    });
-    return g;
-  }
-  function flowCoords(f) {
-    if (f.coords) return f.coords;
-    var r = DATA.roads.filter(function (x) { return x.id === f.path; })[0];
-    return r ? r.coords.slice().concat([[18.2347, -72.5349]]) : null;
-  }
-
-  function syncLayers() {
-    ['eau', 'energie', 'eco'].forEach(function (k) {
-      var on = !!S.layers[k];
-      if (on && !map.hasLayer(thematic[k])) thematic[k].addTo(map);
-      if (!on && map.hasLayer(thematic[k])) map.removeLayer(thematic[k]);
-      var cb = document.querySelector('input[data-layer="' + k + '"]');
-      if (cb) cb.checked = on;
-    });
-    renderLegend();
-  }
-
   function placeStatus(id) {
     var pid = problemAt(id);
     if (!S.investigated[id]) return 'unknown';
@@ -500,180 +439,22 @@
     if (st === 'running') return 'running';
     return 'found';
   }
-  function placeIcon(id) {
+  // Marqueur HTML partagé par les deux vues (pastille + statut d'enquête)
+  function markerHTML(id) {
     var p = PLACES[id], st = placeStatus(id);
     var badge = { unknown: '?', clear: '✓', found: '!', running: '…', solved: '✓' }[st];
     var cls = 'poi ' + (st === 'unknown' ? 'pulse' : st === 'running' ? 'found' : st);
-    return L.divIcon({
-      className: 'poi-icon', iconSize: [30, 30], iconAnchor: [15, 15],
-      html: '<div class="' + cls + '">' + (GLYPH[p.kind] || '📍') + '<span class="st">' + badge + '</span></div>'
+    return '<div class="' + cls + '">' + (GLYPH[p.kind] || '📍') + '<span class="st">' + badge + '</span></div>';
+  }
+  function refreshMarker(id) { if (View) View.refreshPlace(id); }
+
+  function syncLayers() {
+    ['eau', 'energie', 'eco'].forEach(function (k) {
+      var cb = document.querySelector('input[data-layer="' + k + '"]');
+      if (cb) cb.checked = !!S.layers[k];
     });
-  }
-  function refreshMarker(id) { if (markers[id]) markers[id].setIcon(placeIcon(id)); }
-
-  // =====================================================================
-  // 4. ANIMATIONS CANVAS
-  // =====================================================================
-
-  var Anim = {
-    canvas: null, ctx: null, enabled: true, zooming: false, last: 0, dash: 0,
-    vehicles: [], flows: [], waters: [], grids: [], dpr: 1
-  };
-
-  // Chemin mesuré (mètres) pour interpoler une position le long d'une polyligne
-  function makePath(coords) {
-    var cum = [0], k = 111320, kl = Math.cos(coords[0][0] * Math.PI / 180) * 111320;
-    for (var i = 1; i < coords.length; i++) {
-      var dy = (coords[i][0] - coords[i - 1][0]) * k, dx = (coords[i][1] - coords[i - 1][1]) * kl;
-      cum.push(cum[i - 1] + Math.sqrt(dx * dx + dy * dy));
-    }
-    return { coords: coords, cum: cum, len: cum[cum.length - 1] };
-  }
-  function pointAt(path, s) {
-    var c = path.cum, i = 1;
-    while (i < c.length - 1 && c[i] < s) i++;
-    var a = path.coords[i - 1], b = path.coords[i];
-    var t = (s - c[i - 1]) / ((c[i] - c[i - 1]) || 1);
-    return { lat: a[0] + (b[0] - a[0]) * t, lng: a[1] + (b[1] - a[1]) * t, a: a, b: b };
-  }
-
-  function initAnim() {
-    var pane = map.createPane('animPane');
-    pane.style.zIndex = 450;
-    pane.style.pointerEvents = 'none';
-    Anim.canvas = L.DomUtil.create('canvas', 'anim-canvas', pane);
-    Anim.ctx = Anim.canvas.getContext('2d');
-    Anim.dpr = Math.min(window.devicePixelRatio || 1, 1.5); // limite le coût sur écrans HiDPI
-
-    // Véhicules : nombre par route, couleurs vives des tap-taps
-    var perRoad = { rn4: 9, route_marigot: 5, route_bainet: 4, av_barranquilla: 2, rue_commerce: 2, bord_de_mer: 2, route_marbial: 2, route_bassin_bleu: 1 };
-    var colors = ['#e63946', '#f4a300', '#1d5fa8', '#2a9d8f', '#8e44ad', '#ff6f3c'];
-    DATA.roads.forEach(function (r) {
-      var n = perRoad[r.id] || 0;
-      if (!n) return;
-      var path = makePath(r.coords);
-      for (var i = 0; i < n; i++) {
-        Anim.vehicles.push({
-          path: path, s: Math.random() * path.len, dir: Math.random() < 0.5 ? 1 : -1,
-          speed: rnd(22, 48) * (r.type === 'track' ? 0.6 : 1), color: colors[(Math.random() * colors.length) | 0],
-          moto: Math.random() < 0.3, rank: Math.random()
-        });
-      }
-    });
-    DATA.economy.flows.forEach(function (f) {
-      var coords = flowCoords(f);
-      if (!coords) return;
-      var path = makePath(coords);
-      var color = { import: '#2e9b55', agri: '#7cb342', sea: '#1b8bb4', tourism: '#d35400' }[f.kind] || '#2e9b55';
-      for (var i = 0; i < 6; i++) Anim.flows.push({ path: path, s: (i / 6) * path.len, speed: rnd(60, 90), color: color });
-    });
-    Anim.waters = DATA.waterways.map(function (w) { return { coords: w.coords, river: w.type === 'river' }; });
-    Anim.grids = DATA.energy.grid.map(function (l) { return makePath(l.coords); });
-    Anim.sparks = [];
-    Anim.grids.forEach(function (p) { for (var i = 0; i < 3; i++) Anim.sparks.push({ path: p, s: Math.random() * p.len }); });
-
-    map.on('zoomstart', function () { Anim.zooming = true; Anim.canvas.style.display = 'none'; });
-    map.on('zoomend', function () { Anim.zooming = false; Anim.canvas.style.display = Anim.enabled ? '' : 'none'; });
-    map.on('resize', resizeCanvas);
-    resizeCanvas();
-    requestAnimationFrame(frame);
-  }
-
-  function resizeCanvas() {
-    var size = map.getSize();
-    Anim.canvas.width = size.x * Anim.dpr;
-    Anim.canvas.height = size.y * Anim.dpr;
-    Anim.canvas.style.width = size.x + 'px';
-    Anim.canvas.style.height = size.y + 'px';
-  }
-
-  function frame(t) {
-    requestAnimationFrame(frame);
-    if (!Anim.enabled || Anim.zooming || document.hidden) { Anim.last = t; return; }
-    if (t - Anim.last < 33) return;                 // ~30 images/s maximum
-    var dt = Math.min((t - Anim.last) / 1000, 0.1);
-    Anim.last = t;
-
-    var ctx = Anim.ctx, size = map.getSize(), z = map.getZoom();
-    L.DomUtil.setPosition(Anim.canvas, map.containerPointToLayerPoint([0, 0]));
-    ctx.setTransform(Anim.dpr, 0, 0, Anim.dpr, 0, 0);
-    ctx.clearRect(0, 0, size.x, size.y);
-    Anim.dash = (Anim.dash + dt * 18) % 1000;
-
-    // Flux d'eau : tirets qui descendent vers la mer
-    if (S.layers.eau) {
-      ctx.save();
-      ctx.lineCap = 'round';
-      Anim.waters.forEach(function (w) {
-        ctx.beginPath();
-        w.coords.forEach(function (c, i) {
-          var p = map.latLngToContainerPoint(c);
-          if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y);
-        });
-        ctx.setLineDash(w.river ? [3, 14] : [2, 10]);
-        ctx.lineDashOffset = -Anim.dash * (w.river ? 1.4 : 1);
-        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-        ctx.lineWidth = w.river ? 2 : 1.5;
-        ctx.stroke();
-      });
-      ctx.restore();
-    }
-
-    // Énergie : impulsions le long des lignes EDH
-    if (S.layers.energie) {
-      ctx.fillStyle = '#ffdd33';
-      ctx.strokeStyle = '#b07d00';
-      Anim.sparks.forEach(function (sp) {
-        sp.s = (sp.s + 140 * dt) % sp.path.len;
-        var q = pointAt(sp.path, sp.s), p = map.latLngToContainerPoint([q.lat, q.lng]);
-        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 6.283); ctx.fill(); ctx.stroke();
-      });
-    }
-
-    // Économie : marchandises qui convergent vers le marché
-    if (S.layers.eco) {
-      Anim.flows.forEach(function (f) {
-        f.s += f.speed * dt * (0.5 + S.ind.economie / 100);
-        if (f.s > f.path.len) f.s -= f.path.len;
-        var q = pointAt(f.path, f.s), p = map.latLngToContainerPoint([q.lat, q.lng]);
-        if (p.x < -10 || p.y < -10 || p.x > size.x + 10 || p.y > size.y + 10) return;
-        ctx.fillStyle = f.color;
-        ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(p.x - 3, p.y - 3, 6, 6);
-      });
-    }
-
-    // Tap-taps et motos. Leur nombre suit l'économie locale.
-    var share = 0.45 + S.ind.economie / 100 * 0.55;
-    var scale = z >= 16 ? 1.6 : z >= 15 ? 1.25 : z >= 14 ? 1 : 0.75;
-    Anim.vehicles.forEach(function (v) {
-      v.s += v.speed * v.dir * dt;
-      if (v.s > v.path.len) { v.s = v.path.len; v.dir = -1; }
-      if (v.s < 0) { v.s = 0; v.dir = 1; }
-      if (v.rank > share) return;
-      var q = pointAt(v.path, v.s);
-      var p = map.latLngToContainerPoint([q.lat, q.lng]);
-      if (p.x < -20 || p.y < -20 || p.x > size.x + 20 || p.y > size.y + 20) return;
-      var pa = map.latLngToContainerPoint(q.a), pb = map.latLngToContainerPoint(q.b);
-      var ang = Math.atan2(pb.y - pa.y, pb.x - pa.x) + (v.dir < 0 ? Math.PI : 0);
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(ang);
-      ctx.translate(0, 3 * scale);      // circulation à droite
-      if (v.moto) {
-        ctx.fillStyle = '#222';
-        ctx.fillRect(-3 * scale, -1 * scale, 6 * scale, 2 * scale);
-      } else {
-        var w = 11 * scale, h = 6 * scale;
-        ctx.fillStyle = v.color;
-        ctx.fillRect(-w / 2, -h / 2, w, h);
-        ctx.fillStyle = '#fff';                         // toit / bâche
-        ctx.fillRect(-w / 2 + 1.5 * scale, -h / 2 + 1 * scale, w * 0.45, h - 2 * scale);
-        ctx.fillStyle = '#222';                         // pare-brise
-        ctx.fillRect(w / 2 - 2.2 * scale, -h / 2 + 1 * scale, 1.4 * scale, h - 2 * scale);
-      }
-      ctx.restore();
-    });
+    if (View) View.setLayers(S.layers);
+    renderLegend();
   }
 
   // =====================================================================
@@ -891,6 +672,7 @@
     if (S.month > MANDATE_MONTHS) S.over = true;
     save();
     renderAll();
+    if (View) View.refreshAll();
     switchTab('journal');
     if (S.over) showEnd();
     else if (ev.popup) openModal(ev.popup);
@@ -1076,7 +858,7 @@
     var items = [];
     if (S.layers.eau) items.push(['#1f78d1', 'Rivières'], ['#4aa3e8', 'Ravines'], ['rgba(31,120,209,.4)', 'Zones inondables']);
     if (S.layers.energie) items.push(['#ffd34d', 'Desserte EDH intermittente'], ['#999', 'Hors réseau'], ['#e0a100', 'Lignes électriques']);
-    if (S.layers.eco) items.push(['#2e9b55', 'Pôles et flux économiques'], ['#7cb342', 'Produits agricoles'], ['#d35400', 'Visiteurs']);
+    if (S.layers.eco) items.push(['#16a34a', 'Pôles économiques'], ['#00c853', 'Approvisionnement (RN4)'], ['#ffd600', 'Produits agricoles des mornes'], ['#00b0ff', 'Débarquement au wharf'], ['#ff6d00', 'Visiteurs']);
     $('#legend').innerHTML = items.map(function (i) { return '<div><i style="background:' + i[0] + '"></i>' + i[1] + '</div>'; }).join('');
   }
 
@@ -1193,6 +975,12 @@
     $('#btn-new').addEventListener('click', function () {
       openModal('<h3>Recommencer ?</h3><p>La partie en cours sera effacée.</p><div class="row"><button class="btn solid" data-newgame="1">Oui, nouveau mandat</button><button class="btn" data-close="1">Annuler</button></div>');
     });
+    $('#btn-recenter').addEventListener('click', function () { if (View) View.recenter(); });
+    $('#btn-view').addEventListener('click', function () {
+      var next = View && View.name === '3d' ? '2d' : '3d';
+      try { localStorage.setItem(VIEW_KEY, next); } catch (e) { /* ignore */ }
+      location.href = location.pathname;  // recharge sans paramètre ?vue=
+    });
     $('#lever-loan').addEventListener('click', openLoan);
     $('#lever-diaspora').addEventListener('click', openDiaspora);
     $('#lever-konbit').addEventListener('click', openKonbit);
@@ -1203,8 +991,7 @@
       cb.addEventListener('change', function () { S.layers[cb.dataset.layer] = cb.checked; syncLayers(); save(); });
     });
     $('#toggle-anim').addEventListener('change', function (e) {
-      Anim.enabled = e.target.checked;
-      if (Anim.canvas) Anim.canvas.style.display = Anim.enabled ? '' : 'none';
+      if (View) View.setAnim(e.target.checked);
     });
     $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal') closeModal(); });
     document.querySelector('.modal-close').addEventListener('click', closeModal);
@@ -1221,9 +1008,9 @@
       else if (d.loan) requestLoan(+d.loan);
       else if (d.campaign) startCampaign(d.campaign);
       else if (d.goto) { closeModal(); switchTab(d.goto); }
-      else if (d.fly) { var p = PLACES[d.fly]; map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 15), { duration: 0.6 }); }
+      else if (d.fly) { if (View) View.focus(d.fly); }
       else if (d.close) closeModal();
-      else if (d.newgame) { S = newState(); save(); Object.keys(markers).forEach(refreshMarker); syncLayers(); renderAll(); closeModal(); showIntro(); }
+      else if (d.newgame) { S = newState(); save(); if (View) View.refreshAll(); syncLayers(); renderAll(); closeModal(); showIntro(); }
     });
   }
 
@@ -1237,15 +1024,23 @@
       indexPlaces();
       var saved = load();
       S = saved || newState();
-      buildMap();
-      initAnim();
       bindUI();
+      if (!saved) addLog('🏛️ Prise de fonctions à l\'Hôtel de ville de Jacmel. Trésor disponible : ' + fmt(S.treasury) + '.', '');
       renderAll();
-      if (!saved) {
-        addLog('🏛️ Prise de fonctions à l\'Hôtel de ville de Jacmel. Trésor disponible : ' + fmt(S.treasury) + '.', '');
-        renderJournal();
-        showIntro();
-      }
+      if (!saved) showIntro();
+      document.getElementById('map').innerHTML = '<div class="loading">Chargement de la commune…</div>';
+      return loadView().then(function (v) {
+        document.getElementById('map').innerHTML = '';
+        View = v;
+        return View.init(viewContext());
+      }).then(function () {
+        syncLayers();
+        View.setAnim($('#toggle-anim').checked);
+        $('#btn-view').textContent = View.name === '3d' ? 'Vue 2D' : 'Vue 3D';
+        $('#btn-view').title = View.name === '3d' ? 'Passer à la carte 2D (plus léger)' : 'Passer à la vue 3D isométrique';
+        $('#btn-recenter').classList.remove('hidden');
+        if (View.name === '3d') $('#map-controls-hint').classList.remove('hidden');
+      });
     }).catch(function (err) {
       document.getElementById('map').innerHTML = '<div style="padding:30px">Impossible de charger les données de la commune (' + err.message +
         ').<br>Lancez un serveur local : <code>python3 -m http.server 8000</code> puis ouvrez http://localhost:8000</div>';

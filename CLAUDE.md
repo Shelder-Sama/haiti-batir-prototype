@@ -73,31 +73,51 @@ inventer une compétence que la mairie n'a pas.
 
 Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
 
-- **JavaScript vanilla** (ES2017, pas de modules à compiler), HTML, CSS.
+- **JavaScript vanilla** (ES2017, scripts classiques, pas de modules à compiler), HTML, CSS.
   **Aucun framework** (pas de React/Vue/Phaser), pas de bundler, pas de build
-  obligatoire.
-- **Leaflet 1.9.4** embarqué localement dans `lib/leaflet/` (pas de CDN).
-  `preferCanvas: true` pour les couches vectorielles.
-- **Canvas 2D** pour les animations (véhicules, flux d'eau, flux économiques) :
-  un seul canvas dans un pane Leaflet dédié, ~30 images/s maximum, pause
-  quand l'onglet est caché ou pendant les zooms.
-- Pas d'images lourdes : icônes en CSS/emoji. Pas d'ombres/flous coûteux.
+  obligatoire. Le jeu doit s'ouvrir aussi en `file://`.
+- **Vue principale : 3D isométrique avec Three.js r147** (dernière version livrée en
+  script classique + `examples/js/controls/OrbitControls.js` pour `MapControls`).
+  Chargée depuis le CDN jsDelivr, avec **repli automatique** sur la copie locale
+  `lib/three/` (connexion faible ou hors ligne). Ne pas passer à une version
+  « modules uniquement » sans revoir le chargement en `file://`.
+- **Vue de repli : carte 2D Leaflet 1.9.4** (`lib/leaflet/`, embarqué) + Canvas 2D,
+  utilisée si WebGL est indisponible ou si le joueur clique « Vue 2D ».
+- Les deux vues exposent la **même interface** (`init(ctx)`, `refreshPlace(id)`,
+  `refreshAll()`, `setLayers(layers)`, `setAnim(on)`, `focus(id)`, `recenter()`).
+  Elles ne contiennent **aucune logique de jeu** : elles lisent l'état via `ctx`.
+- **Budget performance 3D** (GPU intégré, 4 Go de RAM) :
+  - bâtiments fixes **fusionnés en un seul maillage** (sélection au clic par plage
+    de triangles) ; maisons, arbres, véhicules, lampadaires en `InstancedMesh` ;
+  - matériaux Lambert/Basic (Phong « flat » pour le terrain), **pas d'ombres
+    portées**, pas de post-traitement ;
+  - `pixelRatio` ≤ 1,25, ~30 images/s maximum, pause onglet caché, rendu à la
+    demande quand l'animation est coupée ;
+  - textures générées sur canvas (aucune image à télécharger) ;
+  - viser < 60 appels de dessin et < 250 000 triangles (actuellement ~37 / ~195 000).
+- **Projection 3D** : GPS → mètres → distance compressée autour du centre
+  historique (centre agrandi, mornes rapprochés). C'est une représentation
+  **stylisée** : ne pas en tirer de distances réelles.
+- Pas d'images lourdes : icônes en CSS/emoji. Pas d'ombres/flous CSS coûteux.
 - Fichiers :
   ```
   index.html        structure de l'interface
   style.css         styles (sobres, lisibles en 1366×768)
-  game.js           logique du jeu + rendu carte + animations
+  game.js           logique du jeu, interface, choix et chargement de la vue
+  view3d.js         vue 3D isométrique (Three.js)
+  view2d.js         vue 2D de repli (Leaflet + Canvas 2D)
   data/commune.json données géographiques allégées (source de vérité)
   data/commune.js   copie de commune.json pour l'ouverture en file:// (générée)
   tools/            scripts Node (Overpass → commune.json, json → js)
-  lib/leaflet/      Leaflet embarqué
+  lib/three/        Three.js r147 (repli local du CDN)
+  lib/leaflet/      Leaflet embarqué (vue 2D)
   ```
 - `data/commune.json` reste **purement géographique et descriptif**. Le contenu
   de jeu (problèmes cachés, chantiers, événements) est dans `game.js`, relié aux
   lieux par leur `id`.
 - Après toute modification de `data/commune.json`, régénérer `data/commune.js` :
   `node tools/build_data.mjs`.
-- Sauvegarde dans `localStorage` (clé `jacmel_save_v1`).
+- Sauvegarde dans `localStorage` (clé `jacmel_save_v1` ; vue préférée : `jacmel_vue`).
 - Coordonnées : `[lat, lng]`, arrondies à 5 décimales.
 
 ## 5. Conventions
