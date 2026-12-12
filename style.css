@@ -1,0 +1,191 @@
+/* Jacmel : Bâtir ensemble — styles sobres et légers (pas d'ombres floues ni d'images) */
+:root {
+  --bg: #f4efe6;
+  --panel: #fffdf8;
+  --ink: #1f2a30;
+  --muted: #64707a;
+  --line: #ddd3c2;
+  --blue: #1d5fa8;       /* bleu du drapeau */
+  --red: #c8102e;        /* rouge du drapeau */
+  --sea: #1b8bb4;
+  --eau: #1f78d1;
+  --energie: #e0a100;
+  --eco: #2e9b55;
+  --ok: #2e9b55;
+  --warn: #e08a00;
+  --bad: #c8102e;
+  --radius: 8px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font: 14px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--ink); background: var(--bg);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 8px; color: var(--blue); }
+h3 { margin: 0 0 6px; font-size: 16px; }
+.small { font-size: 12px; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+
+/* ---------- Barre du haut ---------- */
+#topbar {
+  display: flex; align-items: center; gap: 16px; padding: 6px 12px;
+  background: var(--blue); color: #fff; border-bottom: 4px solid var(--red);
+  flex: 0 0 auto;
+}
+.brand { font-size: 18px; white-space: nowrap; }
+.brand span { opacity: .85; font-weight: 300; }
+.top-stats { display: flex; gap: 18px; flex: 1; flex-wrap: wrap; }
+.stat { display: flex; flex-direction: column; line-height: 1.15; }
+.stat .lbl { font-size: 10px; text-transform: uppercase; opacity: .75; }
+.stat span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+.phase { padding: 0 6px; border-radius: 4px; background: #fff; color: var(--blue); }
+.phase.action { background: #ffd34d; color: #3a2a00; }
+.top-actions { display: flex; gap: 6px; }
+button.primary { background: var(--red); color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 600; }
+button.primary:hover { background: #a50d26; }
+button.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 6px 10px; }
+button.ghost:hover { background: rgba(255,255,255,.12); }
+
+/* ---------- Mise en page ---------- */
+#layout { flex: 1; display: flex; min-height: 0; }
+#sidebar, #rightpanel { background: var(--panel); overflow-y: auto; flex: 0 0 auto; }
+#sidebar { width: 270px; border-right: 1px solid var(--line); padding: 8px; }
+#rightpanel { width: 330px; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+#map-wrap { flex: 1; position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; background: #cfe3ea; }
+#map-hint {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 700;
+  background: rgba(31,42,48,.85); color: #fff; padding: 5px 12px; border-radius: 14px; font-size: 12px;
+  pointer-events: none;
+}
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; margin-bottom: 8px; background: #fff; }
+
+/* ---------- Jauges ---------- */
+.meter { margin-bottom: 7px; }
+.meter-head { display: flex; justify-content: space-between; font-size: 13px; }
+.meter-head .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter-head .delta { font-size: 11px; margin-left: 4px; }
+.delta.up { color: var(--ok); } .delta.down { color: var(--bad); }
+.bar { height: 8px; background: #ece5d8; border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 4px; transition: width .4s; }
+
+/* ---------- Leviers ---------- */
+.lever { margin-bottom: 6px; }
+.lever-btn {
+  width: 100%; display: flex; gap: 8px; align-items: center; text-align: left;
+  background: #f8f4ec; border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; color: var(--ink);
+}
+.lever-btn:hover:not(:disabled) { border-color: var(--blue); background: #eef4fb; }
+.lever-btn .ico { font-size: 20px; }
+.lever-btn small { display: block; color: var(--muted); font-size: 11px; }
+
+/* ---------- Calques ---------- */
+.layer-toggle { display: block; padding: 4px 6px; border-radius: 5px; margin-bottom: 3px; cursor: pointer; user-select: none; }
+.layer-toggle:hover { background: #f4efe6; }
+.layer-toggle.eau { border-left: 4px solid var(--eau); }
+.layer-toggle.energie { border-left: 4px solid var(--energie); }
+.layer-toggle.eco { border-left: 4px solid var(--eco); }
+.legend { margin-top: 6px; }
+.legend div { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+
+/* ---------- Onglets ---------- */
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+.tab { flex: 1; background: none; border: 0; padding: 9px 4px; border-bottom: 3px solid transparent; color: var(--muted); }
+.tab.active { color: var(--ink); border-bottom-color: var(--red); font-weight: 600; }
+.tab-body { display: none; padding: 8px; overflow-y: auto; flex: 1; }
+.tab-body.active { display: block; }
+.badge { background: var(--red); color: #fff; border-radius: 9px; padding: 0 6px; font-size: 11px; }
+
+/* ---------- Carnet & chantiers ---------- */
+.entry { border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px; padding: 8px; margin-bottom: 8px; background: #fff; }
+.entry.eau { border-left-color: var(--eau); }
+.entry.energie { border-left-color: var(--energie); }
+.entry.eco { border-left-color: var(--eco); }
+.entry.done { opacity: .75; background: #f1f8f3; }
+.entry h4 { margin: 0 0 4px; font-size: 14px; }
+.entry .where { font-size: 12px; color: var(--muted); }
+.entry p { margin: 4px 0; font-size: 13px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 9px; background: #efe8db; }
+.tag.sev3 { background: #f9d6db; color: #8a0b20; }
+.tag.sev2 { background: #fde9c7; color: #6b4300; }
+.tag.sev1 { background: #e3efe6; color: #1d5b33; }
+.tag.fund { background: #dcebfa; color: #12457c; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.btn {
+  border: 1px solid var(--blue); background: #fff; color: var(--blue);
+  border-radius: 5px; padding: 4px 9px; font-size: 12px;
+}
+.btn:hover:not(:disabled) { background: #eef4fb; }
+.btn.solid { background: var(--blue); color: #fff; }
+.btn.solid:hover:not(:disabled) { background: #164c88; }
+.btn.konbit { border-color: var(--eco); color: var(--eco); }
+.btn.konbit.solid { background: var(--eco); color: #fff; }
+.progress { height: 6px; background: #ece5d8; border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress > i { display: block; height: 100%; background: var(--eco); }
+.empty { color: var(--muted); text-align: center; padding: 20px 10px; font-size: 13px; }
+.effects { font-size: 12px; color: var(--muted); }
+.effects b.up { color: var(--ok); } .effects b.down { color: var(--bad); }
+
+/* ---------- Journal ---------- */
+.log { border-bottom: 1px dashed var(--line); padding: 6px 2px; font-size: 13px; }
+.log .when { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.log.event { background: #fff7e6; }
+.log.bad { background: #fdecee; }
+.log.good { background: #eef8f1; }
+.log table { width: 100%; font-size: 12px; border-collapse: collapse; margin-top: 3px; }
+.log td:last-child { white-space: nowrap; padding-left: 6px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Modale ---------- */
+.modal { position: fixed; inset: 0; background: rgba(20,28,33,.55); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-box { background: var(--panel); border-radius: 10px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px; position: relative; border-top: 5px solid var(--blue); }
+.modal-close { position: absolute; right: 8px; top: 6px; border: 0; background: none; font-size: 24px; color: var(--muted); }
+.modal-box .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.modal-box p { margin: 6px 0; }
+.fact { background: #eef4fb; border-left: 4px solid var(--blue); padding: 8px 10px; border-radius: 4px; margin: 10px 0; font-size: 13px; }
+.fact b { color: var(--blue); }
+.problem-box { background: #fdecee; border-left: 4px solid var(--red); padding: 8px 10px; border-radius: 4px; margin: 10px 0; }
+.ok-box { background: #eef8f1; border-left: 4px solid var(--ok); padding: 8px 10px; border-radius: 4px; margin: 10px 0; }
+.choice { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--line); background: #fff; border-radius: 6px; }
+.choice:hover:not(:disabled) { border-color: var(--blue); background: #eef4fb; }
+.choice small { display: block; color: var(--muted); }
+.kv { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+.kv td { padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.kv td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- Toast ---------- */
+.toast { position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 6px; z-index: 2500; max-width: 340px; font-size: 13px; }
+
+/* ---------- Marqueurs carte ---------- */
+.poi-icon { background: none; border: 0; }
+.poi {
+  position: relative; width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--blue); display: flex; align-items: center; justify-content: center;
+  font-size: 16px; line-height: 1;
+}
+.poi.found { border-color: var(--red); }
+.poi.clear { border-color: var(--ok); }
+.poi.solved { border-color: var(--ok); background: #e8f6ec; }
+.poi .st {
+  position: absolute; top: -6px; right: -7px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px;
+  font: bold 11px/16px Arial, sans-serif; text-align: center; color: #fff; background: var(--blue);
+}
+.poi.found .st { background: var(--red); }
+.poi.clear .st, .poi.solved .st { background: var(--ok); }
+.poi.pulse .st { animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+.leaflet-tooltip.poi-tip { font-size: 12px; padding: 2px 6px; }
+.anim-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 1100px) {
+  #sidebar { width: 230px; }
+  #rightpanel { width: 280px; }
+  .top-stats { gap: 10px; }
+}
