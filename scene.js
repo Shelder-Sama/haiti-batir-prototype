@@ -12,27 +12,62 @@
 
   var W = 1344, H = 756;
   var SPRITES_URL = 'assets/scenes/sprites.webp';
-  // Atlas généré par tools/build_sprites.py : [x, y, largeur, hauteur]
-  var R = {
-    taptap_rouge: [0, 0, 225, 190], taptap_bus_turquoise: [227, 0, 225, 190],
-    taptap_vert: [454, 0, 227, 190], taptap_bus_bleu: [683, 0, 232, 190],
-    moto_rouge_g: [0, 192, 124, 150], moto_bleue_d: [126, 192, 124, 150],
-    moto_jaune_g: [252, 192, 124, 150], moto_verte_d: [378, 192, 124, 150],
-    madan_sara_1: [504, 192, 55, 150], madan_sara_2: [561, 192, 58, 150],
-    passant_1: [621, 192, 65, 150], passante_2: [688, 192, 68, 150]
-  };
-  // Type d'élément : hauteur relative à un piéton, sens d'origine du sprite
+  // Atlas des vues, généré par tools/build_sprites.py (ne pas éditer à la main).
+  // Pour chaque vue : r = [x, y, l, h] dans sprites.webp, k = type, dir = sens de marche à l'écran
+  // (g bas-gauche, d bas-droite, hg haut-gauche, hd haut-droite), rear = vue de dos, txt = porte
+  // des inscriptions (jamais retournée), m = mesurée en miroir. Contact au sol mesuré sur l'image,
+  // dans le repère « axe bas-gauche / haut-droite » : a = centre de l'emprise au sol, sl = pente de
+  // l'axe, L = empattement / hauteur, q = emprise, wh = contacts des roues, lp = phares ou feux.
+  // <atlas> (généré par tools/build_sprites.py)
+  var ATLAS = {"taptap_rouge":{"k":"taptap","dir":"g","rear":false,"txt":true,"m":false,"a":[0.416,0.776],"sl":0.457,"L":0.608,"q":[[0.263,1.035],[0.86,0.712],[0.568,0.517],[-0.029,0.841]],"wh":[[0.338,0.995],[0.804,0.742],[0.104,0.839],[0.57,0.587]],"lp":[[0.066,0.788],[0.22,0.867]],"r":[0,0,225,190]},
+    "taptap_bus_turquoise":{"k":"taptap","dir":"g","rear":false,"txt":true,"m":false,"a":[0.422,0.773],"sl":0.467,"L":0.61,"q":[[0.271,1.036],[0.865,0.706],[0.573,0.511],[-0.021,0.841]],"wh":[[0.345,0.995],[0.81,0.737],[0.111,0.839],[0.576,0.581]],"lp":[[0.073,0.787],[0.227,0.867]],"r":[227,0,226,190]},
+    "taptap_bus_bleu":{"k":"taptap","dir":"g","rear":false,"txt":true,"m":false,"a":[0.423,0.766],"sl":0.477,"L":0.624,"q":[[0.274,1.038],[0.862,0.694],[0.572,0.494],[-0.016,0.838]],"wh":[[0.348,0.995],[0.807,0.726],[0.116,0.835],[0.575,0.567]],"lp":[[0.078,0.783],[0.231,0.864]],"r":[455,0,233,190]},
+    "moto_rouge_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[690,0,124,150]},
+    "moto_bleue_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.384,0.867],"sl":0.407,"L":0.619,"q":[[-0.03,1.031],[0.857,0.732],[0.798,0.704],[-0.09,1.003]],"wh":[[0.081,0.993],[0.774,0.76]],"lp":[[0.043,0.498]],"r":[816,0,124,150]},
+    "moto_jaune_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.399,0.861],"sl":0.42,"L":0.636,"q":[[-0.025,1.033],[0.884,0.717],[0.822,0.689],[-0.086,1.004]],"wh":[[0.089,0.993],[0.798,0.747]],"lp":[[0.05,0.484]],"r":[0,192,124,150]},
+    "madan_sara_1":{"k":"pieton","dir":"g","rear":false,"txt":false,"m":false,"a":[0.463,0.955],"foot":0.63,"r":[126,192,54,150]},
+    "madan_sara_2":{"k":"pieton","dir":"g","rear":false,"txt":false,"m":false,"a":[0.409,0.955],"foot":0.632,"r":[182,192,57,150]},
+    "passant_1":{"k":"pieton","dir":"g","rear":false,"txt":false,"m":false,"a":[0.336,0.955],"foot":0.297,"r":[241,192,64,150]},
+    "passante_2":{"k":"pieton","dir":"g","rear":false,"txt":false,"m":false,"a":[0.311,0.955],"foot":0.227,"r":[307,192,66,150]},
+    "taptap_rouge_dos":{"k":"taptap","dir":"hd","rear":true,"txt":true,"m":false,"a":[0.511,0.699],"sl":0.478,"L":0.805,"q":[[0.36,1.05],[0.955,0.606],[0.661,0.348],[0.066,0.793]],"wh":[[0.434,0.995],[0.899,0.647],[0.199,0.789],[0.664,0.441]],"lp":[[0.161,0.721],[0.316,0.826]],"r":[375,192,297,190]},
+    "taptap_vert_g":{"k":"taptap","dir":"g","rear":false,"txt":true,"m":false,"a":[0.42,0.765],"sl":0.472,"L":0.629,"q":[[0.266,1.038],[0.873,0.694],[0.574,0.493],[-0.032,0.837]],"wh":[[0.342,0.995],[0.816,0.726],[0.103,0.834],[0.577,0.565]],"lp":[[0.064,0.781],[0.222,0.863]],"r":[674,192,228,190]},
+    "taptap_vert_d":{"k":"taptap","dir":"d","rear":false,"txt":true,"m":true,"a":[0.427,0.767],"sl":0.481,"L":0.619,"q":[[0.276,1.038],[0.872,0.694],[0.578,0.496],[-0.018,0.84]],"wh":[[0.351,0.995],[0.816,0.726],[0.116,0.836],[0.581,0.568]],"lp":[[0.077,0.784],[0.232,0.865]],"r":[0,384,228,190]},
+    "taptap_vert_hg":{"k":"taptap","dir":"hg","rear":true,"txt":true,"m":true,"a":[0.509,0.698],"sl":0.471,"L":0.815,"q":[[0.357,1.05],[0.956,0.606],[0.661,0.345],[0.061,0.79]],"wh":[[0.431,0.995],[0.9,0.647],[0.195,0.786],[0.664,0.439]],"lp":[[0.157,0.718],[0.312,0.824]],"r":[230,384,299,190]},
+    "taptap_vert_hd":{"k":"taptap","dir":"hd","rear":true,"txt":true,"m":false,"a":[0.509,0.698],"sl":0.471,"L":0.815,"q":[[0.357,1.05],[0.956,0.606],[0.661,0.345],[0.061,0.79]],"wh":[[0.431,0.995],[0.9,0.647],[0.195,0.786],[0.664,0.439]],"lp":[[0.157,0.718],[0.312,0.824]],"r":[531,384,299,190]},
+    "bus_turquoise_dos":{"k":"taptap","dir":"hd","rear":true,"txt":true,"m":false,"a":[0.508,0.726],"sl":0.476,"L":0.735,"q":[[0.358,1.045],[0.949,0.641],[0.658,0.406],[0.067,0.81]],"wh":[[0.432,0.995],[0.894,0.679],[0.199,0.807],[0.661,0.491]],"lp":[[0.161,0.745],[0.315,0.84]],"r":[0,576,273,190]},
+    "bus_bleu_hg":{"k":"taptap","dir":"hg","rear":true,"txt":true,"m":true,"a":[0.506,0.731],"sl":0.48,"L":0.718,"q":[[0.36,1.044],[0.937,0.647],[0.652,0.417],[0.075,0.815]],"wh":[[0.432,0.995],[0.883,0.684],[0.204,0.811],[0.655,0.5]],"lp":[[0.167,0.751],[0.317,0.844]],"r":[275,576,273,190]},
+    "bus_bleu_hd":{"k":"taptap","dir":"hd","rear":true,"txt":true,"m":false,"a":[0.504,0.726],"sl":0.476,"L":0.735,"q":[[0.355,1.045],[0.945,0.641],[0.654,0.406],[0.063,0.81]],"wh":[[0.429,0.995],[0.89,0.679],[0.195,0.807],[0.657,0.491]],"lp":[[0.158,0.745],[0.311,0.84]],"r":[550,576,273,190]},
+    "moto_charbon_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.392,0.864],"sl":0.414,"L":0.628,"q":[[-0.023,1.032],[0.868,0.725],[0.807,0.696],[-0.083,1.004]],"wh":[[0.088,0.993],[0.784,0.753]],"lp":[[0.05,0.491]],"r":[825,576,125,150]},
+    "moto_charbon_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.396,0.864],"sl":0.409,"L":0.634,"q":[[-0.025,1.032],[0.876,0.725],[0.816,0.696],[-0.085,1.003]],"wh":[[0.088,0.993],[0.792,0.753]],"lp":[[0.05,0.486]],"r":[0,768,125,150]},
+    "moto_charbon_hg":{"k":"moto","dir":"hg","rear":true,"txt":false,"m":true,"a":[0.474,0.843],"sl":0.438,"L":0.699,"q":[[0.056,1.038],[0.953,0.68],[0.892,0.648],[-0.005,1.007]],"wh":[[0.168,0.993],[0.869,0.713]],"lp":[[0.13,0.434]],"r":[127,768,137,150]},
+    "moto_charbon_hd":{"k":"moto","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.478,0.843],"sl":0.442,"L":0.692,"q":[[0.064,1.038],[0.952,0.68],[0.891,0.649],[0.004,1.007]],"wh":[[0.175,0.993],[0.869,0.713]],"lp":[[0.137,0.439]],"r":[266,768,137,150]},
+    "moto_bananes_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[405,768,124,150]},
+    "moto_bananes_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[531,768,124,150]},
+    "moto_bananes_hg":{"k":"moto","dir":"hg","rear":true,"txt":false,"m":true,"a":[0.493,0.847],"sl":0.432,"L":0.69,"q":[[0.085,1.037],[0.96,0.687],[0.9,0.656],[0.025,1.006]],"wh":[[0.194,0.993],[0.878,0.72]],"lp":[[0.157,0.441]],"r":[657,768,139,150]},
+    "moto_bananes_hd":{"k":"moto","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.493,0.847],"sl":0.432,"L":0.69,"q":[[0.085,1.037],[0.96,0.687],[0.9,0.656],[0.025,1.006]],"wh":[[0.194,0.993],[0.878,0.72]],"lp":[[0.157,0.441]],"r":[798,768,139,150]},
+    "moto_ecolier_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[0,920,124,150]},
+    "moto_ecolier_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[126,920,124,150]},
+    "moto_ecolier_hg":{"k":"moto","dir":"hg","rear":true,"txt":false,"m":true,"a":[0.488,0.843],"sl":0.433,"L":0.705,"q":[[0.075,1.038],[0.962,0.68],[0.901,0.648],[0.015,1.007]],"wh":[[0.186,0.993],[0.879,0.713]],"lp":[[0.148,0.43]],"r":[252,920,140,150]},
+    "moto_ecolier_hd":{"k":"moto","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.482,0.847],"sl":0.436,"L":0.684,"q":[[0.079,1.037],[0.944,0.687],[0.886,0.657],[0.02,1.006]],"wh":[[0.187,0.993],[0.863,0.72]],"lp":[[0.15,0.446]],"r":[394,920,139,150]},
+    "moto_verte_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[535,920,124,150]},
+    "moto_verte_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[661,920,124,150]},
+    "madan_sara_dos":{"k":"pieton","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.35,0.955],"foot":0.545,"r":[787,920,55,150]},
+    "ane_g":{"k":"ane","dir":"g","rear":false,"txt":false,"m":false,"a":[0.366,0.955],"foot":0.597,"r":[844,920,176,150]},
+    "ane_hd":{"k":"ane","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.414,0.955],"foot":0.814,"r":[0,1072,145,150]}};
+  // </atlas>
+  // Types : h = hauteur relative à un piéton, L = empattement de référence (taille constante
+  // d'une vue à l'autre), speed = vitesse (px/s au premier plan)
   var KIND = {
-    taptap: { h: 1.6, foot: 0.86, shadow: 0.85, speed: [70, 95] },
-    moto: { h: 1.18, foot: 0.93, shadow: 0.6, speed: [85, 120] },
-    pieton: { h: 1.0, foot: 0.97, shadow: 0.45, speed: [20, 30] }
+    taptap: { h: 1.6, L: 0.61, speed: [70, 95] },
+    moto: { h: 1.18, L: 0.63, speed: [85, 120] },
+    pieton: { h: 1.0, speed: [20, 30] },
+    ane: { h: 1.0, speed: [13, 18] }
   };
-  var SP = {
-    taptap: ['taptap_rouge', 'taptap_bus_turquoise', 'taptap_vert', 'taptap_bus_bleu'],
-    motoG: ['moto_rouge_g', 'moto_jaune_g'],   // regardent à gauche
-    motoD: ['moto_bleue_d', 'moto_verte_d'],   // regardent à droite
-    pieton: ['madan_sara_1', 'madan_sara_2', 'passant_1', 'passante_2']
-  };
+  var SUNV = [0.62, 0.2];   // direction des ombres portées dans l'illustration (vers la droite)
+  var BODY_H = { taptap: 0.5, moto: 0.55 };   // hauteur du corps (ombre portée), en hauteurs de sprite
+  // Les sens d et hg sont le miroir de g et hd
+  function mirrorDir(d) { return d === 'd' || d === 'hg'; }
+  function isWalker(k) { return k === 'pieton' || k === 'ane'; }
 
   // Hauteur d'un piéton (px) selon la profondeur (y) dans l'illustration
   function persH(y) { return Math.max(20, 0.112 * y); }
@@ -45,12 +80,18 @@
       title: 'Marché en fer',
       bg: 'assets/scenes/marche_fer.webp',
       credit: 'Illustration générée par IA, inspirée du marché en fer de Jacmel : ce n\'est pas une vue exacte.',
-      // Voies : dir 'g' = vers le bas à gauche, 'd' = vers le bas à droite
+      // Voies : axes des rues, dans le sens g (bas-gauche) ou d (bas-droite). rev = la même rue
+      // parcourue dans l'autre sens (vers le haut). off = décalage à droite du sens de marche
+      // (en hauteurs de piéton) : on roule à droite, les deux sens ne se chevauchent pas.
       lanes: [
-        { dir: 'g', veh: true, rate: 0.26, pts: [[1390, 280], [1240, 312], [1140, 350], [1050, 410], [955, 485], [870, 560], [800, 630], [760, 700], [745, 810]] },
-        { dir: 'd', veh: true, rate: 0.2, pts: [[-70, 298], [100, 318], [210, 345], [290, 410], [370, 480], [450, 545], [530, 610], [590, 680], [615, 810]] },
-        { dir: 'g', veh: false, rate: 0.4, pts: [[1370, 290], [1250, 308], [1150, 334], [1088, 374], [1012, 440], [928, 503], [845, 580], [782, 638], [692, 700], [640, 810]] },
-        { dir: 'd', veh: false, rate: 0.38, pts: [[-30, 312], [120, 327], [240, 352], [302, 432], [392, 494], [482, 546], [580, 598], [700, 640], [830, 690], [935, 810]] }
+        { id: 'rue_est', dir: 'g', veh: true, rate: 0.22, off: 0.22, pts: [[1400, 278], [1240, 312], [1150, 352], [1085, 420], [960, 520], [850, 600], [700, 690], [620, 745], [570, 800]] },
+        { id: 'rue_est', dir: 'g', rev: true, veh: true, rate: 0.15, off: 0.22, pts: [[1400, 278], [1240, 312], [1150, 352], [1085, 420], [960, 520], [850, 600], [700, 690], [620, 745], [570, 800]] },
+        { id: 'rue_ouest', dir: 'd', veh: true, rate: 0.17, off: 0.22, pts: [[-80, 296], [100, 318], [210, 345], [285, 405], [400, 495], [520, 580], [640, 665], [740, 735], [830, 800]] },
+        { id: 'rue_ouest', dir: 'd', rev: true, veh: true, rate: 0.12, off: 0.22, pts: [[-80, 296], [100, 318], [210, 345], [285, 405], [400, 495], [520, 580], [640, 665], [740, 735], [830, 800]] },
+        { dir: 'g', veh: false, rate: 0.36, off: 0.15, pts: [[1370, 290], [1250, 308], [1150, 334], [1088, 374], [1012, 440], [928, 503], [845, 580], [782, 638], [692, 700], [640, 810]] },
+        { dir: 'g', rev: true, veh: false, rate: 0.2, off: 0.15, pts: [[1370, 290], [1250, 308], [1150, 334], [1088, 374], [1012, 440], [928, 503], [845, 580], [782, 638], [692, 700], [640, 810]] },
+        { dir: 'd', veh: false, rate: 0.34, off: 0.15, pts: [[-30, 312], [120, 327], [240, 352], [302, 432], [392, 494], [482, 546], [580, 598], [700, 640], [830, 690], [935, 810]] },
+        { dir: 'd', rev: true, veh: false, rate: 0.2, off: 0.15, pts: [[-30, 312], [120, 327], [240, 352], [302, 432], [392, 494], [482, 546], [580, 598], [700, 640], [830, 690], [935, 810]] }
       ],
       // Bâtiments au premier plan, redessinés par-dessus les passants
       masks: [
@@ -72,7 +113,9 @@
         { id: 'marchande', x: 588, y: 562, r: 30, label: 'Parler à Man Yvette, marchande', talk: true },
         { id: 'halle', x: 735, y: 255, r: 80, label: 'Le marché en fer' }
       ],
-      portrait: 'madan_sara_2'
+      portrait: 'madan_sara_2',
+      // ombre au sol (tools/build_shade_map.py) : 112 × 63, 0 = soleil, 255 = ombre
+      shade: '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'
     }
   };
 
@@ -149,13 +192,22 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
+  var REV = { g: 'hd', d: 'hg' };
   function prepLane(L) {
+    var src = L.rev ? L.pts.slice().reverse() : L.pts, dir = L.rev ? REV[L.dir] : L.dir, off = L.off || 0;
+    // décalage vers la droite du sens de marche (normale à droite : (-ty, tx), y vers le bas)
+    var pts = src.map(function (p, i) {
+      var a = src[Math.max(0, i - 1)], b = src[Math.min(src.length - 1, i + 1)];
+      var tx = b[0] - a[0], ty = b[1] - a[1], n = Math.sqrt(tx * tx + ty * ty) || 1, o = off * persH(p[1]);
+      return [p[0] - ty / n * o, p[1] + tx / n * o];
+    });
     var acc = [0];
-    for (var i = 1; i < L.pts.length; i++) {
-      var dx = L.pts[i][0] - L.pts[i - 1][0], dy = L.pts[i][1] - L.pts[i - 1][1];
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
       acc.push(acc[i - 1] + Math.sqrt(dx * dx + dy * dy));
     }
-    return { dir: L.dir, veh: L.veh, rate: L.rate, pts: L.pts, acc: acc, len: acc[acc.length - 1], timer: rnd(0, 3) };
+    return { dir: dir, mir: mirrorDir(dir), rear: dir === 'hg' || dir === 'hd', veh: L.veh, rate: L.rate, pts: pts, acc: acc,
+      len: acc[acc.length - 1], timer: rnd(0, 3), cross: [] };
   }
   function posAt(L, s) {
     var a = L.acc, i = 1;
@@ -164,20 +216,65 @@
     t = Math.max(0, Math.min(1, t));
     return [lerp(L.pts[i - 1][0], L.pts[i][0], t), lerp(L.pts[i - 1][1], L.pts[i][1], t)];
   }
-
-  function spawn(L, s) {
-    var kind, name, flip;
-    if (L.veh) {
-      var r = Math.random();
-      if (L.dir === 'g' && r < 0.45) { kind = 'taptap'; name = pick(SP.taptap); flip = false; }
-      else { kind = 'moto'; if (L.dir === 'g') { name = pick(SP.motoG); flip = false; } else { name = pick(SP.motoD); flip = false; } }
-      if (L.dir === 'd' && Math.random() < 0.4) { name = pick(SP.motoG); flip = true; }
-    } else {
-      kind = 'pieton'; name = pick(SP.pieton); flip = L.dir === 'd';
+  // Pente de la route à l'écran (dy / |dx|) autour de s, lissée sur ±25 px
+  function slopeAt(L, s) {
+    var p = posAt(L, Math.max(0, s - 25)), q = posAt(L, Math.min(L.len, s + 25));
+    var dx = q[0] - p[0], dy = q[1] - p[1];
+    if (Math.abs(dx) < 1) dx = dx < 0 ? -1 : 1;
+    var sl = L.mir ? dy / dx : -dy / dx;
+    return Math.max(-0.2, Math.min(1.1, sl));
+  }
+  // Croisements entre voies de véhicules (pour céder le passage)
+  function findCrossings() {
+    var vl = lanes.filter(function (L) { return L.veh; });
+    for (var i = 0; i < vl.length; i++) for (var j = i + 1; j < vl.length; j++) {
+      var A = vl[i], B = vl[j];
+      for (var u = 1; u < A.pts.length; u++) for (var v = 1; v < B.pts.length; v++) {
+        var p = A.pts[u - 1], r = [A.pts[u][0] - p[0], A.pts[u][1] - p[1]];
+        var q = B.pts[v - 1], t = [B.pts[v][0] - q[0], B.pts[v][1] - q[1]];
+        var den = r[0] * t[1] - r[1] * t[0]; if (Math.abs(den) < 1e-6) continue;
+        var ta = ((q[0] - p[0]) * t[1] - (q[1] - p[1]) * t[0]) / den, tb = ((q[0] - p[0]) * r[1] - (q[1] - p[1]) * r[0]) / den;
+        if (ta < 0 || ta > 1 || tb < 0 || tb > 1) continue;
+        var sa = A.acc[u - 1] + ta * (A.acc[u] - A.acc[u - 1]), sb = B.acc[v - 1] + tb * (B.acc[v] - B.acc[v - 1]);
+        A.cross.push({ s: sa, other: B, os: sb, y: p[1] + ta * r[1] });
+        B.cross.push({ s: sb, other: A, os: sa, y: p[1] + ta * r[1] });
+      }
     }
-    var K = KIND[kind];
-    agents.push({ lane: L, s: s || 0, kind: kind, name: name, flip: flip, v0: rnd(K.speed[0], K.speed[1]) * (kind === 'pieton' && rain > 0.5 ? 1.5 : 1),
-      side: kind === 'pieton' ? rnd(-10, 10) : 0, ph: rnd(0, 6.28), v: 0 });
+  }
+
+  // Ombre au sol de l'illustration (0 soleil … 1 ombre) à un point de l'image
+  var shadeMap = null;
+  function decodeShade(b64) {
+    var bin = atob(b64), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  function shadeAt(x, y) {
+    if (!shadeMap) return 0;
+    var gx = Math.max(0, Math.min(111, Math.floor(x / W * 112))), gy = Math.max(0, Math.min(62, Math.floor(y / H * 63)));
+    return shadeMap[gy * 112 + gx] / 255;
+  }
+
+  // Vues utilisables pour une voie : même face (avant / dos) ; une vue à inscriptions
+  // seulement dans son propre sens (pas de texte en miroir)
+  function viewsFor(kind, L) {
+    return Object.keys(ATLAS).filter(function (n) {
+      var v = ATLAS[n];
+      return v.k === kind && v.rear === L.rear && (!v.txt || v.dir === L.dir);
+    });
+  }
+  function spawn(L, s) {
+    var kind, r = Math.random();
+    if (L.veh) kind = r < (L.rear ? 0.4 : 0.45) ? 'taptap' : 'moto';
+    else kind = r < 0.08 ? 'ane' : 'pieton';
+    var names = viewsFor(kind, L);
+    if (!names.length) { kind = L.veh ? 'moto' : 'pieton'; names = viewsFor(kind, L); }
+    if (!names.length) return;
+    var name = pick(names), K = KIND[kind], s0 = s || 0;
+    var v0 = rnd(K.speed[0], K.speed[1]) * (kind === 'pieton' && rain > 0.5 ? 1.5 : 1);
+    var p0 = posAt(L, s0);
+    agents.push({ lane: L, s: s0, kind: kind, name: name, G: ATLAS[name], v0: v0, v: v0 * 0.8, wait: 0, force: 0,
+      side: isWalker(kind) ? rnd(-8, 8) : 0, ph: rnd(0, 6.28), sl: slopeAt(L, s0), sh: shadeAt(p0[0], p0[1]), dust: 0 });
   }
 
   function density(veh) {
@@ -187,6 +284,23 @@
     return m;
   }
 
+  // Doit-il céder le passage au croisement ? (premier arrivé, premier passé)
+  function mustYield(a, len) {
+    var cs = a.lane.cross;
+    for (var i = 0; i < cs.length; i++) {
+      var c = cs[i], d = c.s - a.s;
+      if (d < len * 0.4 || d > len * 2.6) continue;           // trop loin, ou déjà engagé
+      for (var j = 0; j < agents.length; j++) {
+        var b = agents[j];
+        if (b.lane !== c.other) continue;
+        var db = c.os - b.s;
+        if (db > -len * 0.9 && (db < len * 0.4 || db < d)) return Math.max(0, d - len * 0.9);
+      }
+    }
+    return -1;
+  }
+
+  var dust = [];
   function step(dt) {
     time += dt;
     // transitions jour/nuit et pluie
@@ -198,22 +312,49 @@
       L.timer -= dt * L.rate * density(L.veh);
       if (L.timer <= 0) {
         L.timer = rnd(0.6, 1.6);
-        var blocked = agents.some(function (a) { return a.lane === L && a.s < persH(L.pts[0][1]) * 3; });
+        var blocked = agents.some(function (a) { return a.lane === L && a.s < persH(L.pts[0][1]) * 3.5; });
         if (!blocked) spawn(L, 0);
       }
     });
-    // déplacements (avec file d'attente sur la même voie)
+    // déplacements : file d'attente, priorité au croisement, accélération douce
     agents.forEach(function (a) {
-      var p = posAt(a.lane, a.s), k = persH(p[1]) / persH(700);
-      var v = a.v0 * k;
+      var p = posAt(a.lane, a.s), ph = persH(p[1]), k = ph / persH(700);
+      var target = a.v0 * k;
       if (a.lane.veh) {
-        var gap = persH(p[1]) * (a.kind === 'taptap' ? 3.2 : 2.2), ahead = null;
+        var len = ph * (a.kind === 'taptap' ? 2.6 : 1.6), ahead = null;
         agents.forEach(function (b) { if (b !== a && b.lane === a.lane && b.s > a.s && (!ahead || b.s < ahead.s)) ahead = b; });
-        if (ahead && ahead.s - a.s < gap) v = Math.min(v, ahead.v * 0.9);
+        if (ahead) {
+          var gap = ahead.s - a.s - ph * (ahead.kind === 'taptap' ? 2.2 : 1.4) - len * 0.5;
+          if (gap < len) target = Math.min(target, Math.max(0, ahead.v * (gap / len)));
+        }
+        var y = a.force > 0 ? -1 : mustYield(a, len);
+        if (y >= 0) target = Math.min(target, y * 1.5);
+        // sécurité : après 5 s d'attente, il passe (évite tout blocage à plusieurs)
+        a.wait = target < 2 ? a.wait + dt : 0;
+        if (a.wait > 5) { a.force = 2.5; a.wait = 0; }
+        if (a.force > 0) a.force -= dt;
       }
-      a.v = v; a.s += v * dt; a.ph += dt * (a.kind === 'pieton' ? v * 0.22 : 6);
+      var acc = target > a.v ? 1.2 : 4;                         // freine plus vite qu'il n'accélère
+      a.v += (target - a.v) * Math.min(1, dt * acc);
+      a.s += a.v * dt;
+      a.ph += dt * (isWalker(a.kind) ? a.v * 0.22 : a.v * 0.08);
+      a.sl += (slopeAt(a.lane, a.s) - a.sl) * Math.min(1, dt * 3);
+      a.sh += (shadeAt(p[0], p[1]) - a.sh) * Math.min(1, dt * 6);
+      // poussière soulevée par les roues arrière (sol sec seulement)
+      if (!isWalker(a.kind) && rain < 0.3 && a.v > 8) {
+        a.dust += dt * a.v * (a.kind === 'taptap' ? 0.09 : 0.05);
+        while (a.dust > 1) {
+          a.dust -= 1;
+          var gm = geom(a), G = a.G, rw = G.wh[G.rear ? 0 : 1];   // roue arrière
+          var w0 = local(a, rw[0], rw[1], gm.w, gm.h, gm.p);
+          var q = posAt(a.lane, a.s + 10), back = q[0] > p[0] ? -1 : 1;
+          dust.push({ x: w0[0] + rnd(-3, 3), y: w0[1] - 2, vx: back * rnd(4, 12), vy: rnd(-6, -2), r: ph * 0.05, g: ph * 0.22, t: 0, life: rnd(0.9, 1.5) });
+        }
+      }
     });
     agents = agents.filter(function (a) { return a.s < a.lane.len; });
+    dust.forEach(function (d) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; });
+    dust = dust.filter(function (d) { return d.t < d.life; });
     // pluie
     if (rain > 0.05) {
       var want = Math.floor(rain * 420);
@@ -229,37 +370,153 @@
     clouds.forEach(function (c) { c.x += c.v * dt; if (c.x - c.r > W) c.x = -c.r; });
   }
 
+  // ---- Géométrie d'un élément ----
+  // Le sprite est dessiné dans le repère « regarde à gauche » (miroir si la voie va à droite),
+  // puis cisaillé verticalement pour que son axe suive la pente de la route : les verticales
+  // restent verticales et les roues restent sur la chaussée.
+  function shearOf(a) { return isWalker(a.kind) ? 0 : Math.max(-0.5, Math.min(0.35, a.G.sl - a.sl)); }
+  function local(a, nx, ny, w, h, p) {
+    var G = a.G, u = (nx - G.a[0]) * w, v = (ny - G.a[1]) * h + shearOf(a) * u;
+    return [p[0] + a.side + (a.lane.mir ? -u : u), p[1] + v];
+  }
+  // Taille : hauteur selon la profondeur ; pour les véhicules, corrigée par l'empattement mesuré
+  // pour qu'une même voiture garde sa taille de face comme de dos
+  function geom(a) {
+    var p = posAt(a.lane, a.s), r = a.G.r, K = KIND[a.kind], h = persH(p[1]) * K.h;
+    if (K.L && a.G.L) h *= Math.sqrt(K.L / a.G.L);
+    return { p: p, r: r, h: h, w: h * r[2] / r[3] };
+  }
+
+  // Enveloppe convexe (chaîne monotone) : emprise ∪ emprise projetée = ombre portée
+  function hull(pts) {
+    pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i;
+    for (i = 0; i < pts.length; i++) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], pts[i]) <= 0) lo.pop(); lo.push(pts[i]); }
+    for (i = pts.length - 1; i >= 0; i--) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], pts[i]) <= 0) up.pop(); up.push(pts[i]); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+
   // ---- Dessin ----
-  function drawSprite(a) {
-    var p = posAt(a.lane, a.s), r = R[a.name], K = KIND[a.kind];
-    var h = persH(p[1]) * K.h, w = h * r[2] / r[3];
-    var x = p[0] + a.side, y = p[1];
-    var bob = a.kind === 'pieton' ? -Math.abs(Math.sin(a.ph)) * h * 0.035 : Math.sin(a.ph) * h * 0.006;
-    var rot = a.kind === 'pieton' ? Math.sin(a.ph) * 0.035 : 0;
-    // ombre
+  function shadowStrength() { return (1 - night * 0.75) * (1 - rain * 0.55); }
+
+  function drawGroundShadow(a) {
+    var g = geom(a), G = a.G, st = shadowStrength(), sh = a.sh;
+    var cast = st * (1 - sh * 1.2);                     // à l'ombre d'un bâtiment : pas d'ombre portée
     cx.save();
-    cx.globalAlpha = 0.28 * (1 - night * 0.6) * (1 - rain * 0.5);
-    cx.fillStyle = '#2a2116';
-    cx.beginPath();
-    cx.ellipse(x + w * 0.1, y, w * K.shadow * 0.5, w * K.shadow * 0.16, 0, 0, Math.PI * 2);
-    cx.fill();
+    cx.fillStyle = '#21180e';
+    if (G.q) {
+      var q = G.q.map(function (c) { return local(a, c[0], c[1], g.w, g.h, g.p); });
+      // ombre portée : union de l'emprise translatée vers le soleil
+      if (cast > 0.02) {
+        var L = BODY_H[a.kind] * g.h, sx = SUNV[0] * L, sy = SUNV[1] * L;
+        cx.globalAlpha = 0.26 * cast;
+        var hp = hull(q.concat(q.map(function (c) { return [c[0] + sx, c[1] + sy]; })));
+        cx.beginPath();
+        hp.forEach(function (c, i) { if (i) cx.lineTo(c[0], c[1]); else cx.moveTo(c[0], c[1]); });
+        cx.closePath(); cx.fill();
+      }
+      // occlusion sous le véhicule : emprise légèrement agrandie, deux passes douces
+      var cxm = 0, cym = 0; q.forEach(function (c) { cxm += c[0] / 4; cym += c[1] / 4; });
+      [[1.18, 0.16], [1.0, 0.26]].forEach(function (f) {
+        cx.globalAlpha = f[1] * Math.max(0.35, st);
+        cx.beginPath();
+        q.forEach(function (c, i) { var x = cxm + (c[0] - cxm) * f[0], y = cym + (c[1] - cym) * f[0]; if (i) cx.lineTo(x, y); else cx.moveTo(x, y); });
+        cx.closePath(); cx.fill();
+      });
+    } else if (cast > 0.02) {
+      // piéton, âne : ombre portée allongée vers le soleil
+      var f0 = local(a, G.a[0], G.a[1], g.w, g.h, g.p), Lp = 0.4 * g.h, fw = Math.max(0.25, G.foot || 0.4) * g.w;
+      cx.globalAlpha = 0.22 * cast;
+      cx.beginPath();
+      cx.ellipse(f0[0] + SUNV[0] * Lp * 0.5, f0[1] + SUNV[1] * Lp * 0.5, Lp * 0.55 + fw * 0.3, fw * 0.3, Math.atan2(SUNV[1], SUNV[0]), 0, Math.PI * 2);
+      cx.fill();
+    }
+    // contact des roues / des pieds : taches sombres et nettes
+    cx.globalAlpha = 0.5 * Math.max(0.45, st);
+    if (G.wh) G.wh.forEach(function (c) {
+      var wp = local(a, c[0], c[1], g.w, g.h, g.p), rr = g.h * 0.045;
+      cx.beginPath(); cx.ellipse(wp[0], wp[1] - rr * 0.1, rr * 1.3, rr * 0.45, 0, 0, Math.PI * 2); cx.fill();
+    });
+    else {
+      var fp = local(a, G.a[0], G.a[1], g.w, g.h, g.p), fw2 = Math.max(0.25, G.foot || 0.4) * g.w * 0.55;
+      cx.beginPath(); cx.ellipse(fp[0], fp[1] + g.h * 0.01, fw2, g.h * 0.025, 0, 0, Math.PI * 2); cx.fill();
+    }
     cx.restore();
-    // sprite
+  }
+
+  var tmp = null, tcx = null;
+  function drawSprite(a) {
+    var g = geom(a), G = a.G, r = g.r, w = g.w, h = g.h, x = g.p[0] + a.side, y = g.p[1];
+    var walk = isWalker(a.kind);
+    var bob = walk ? -Math.abs(Math.sin(a.ph)) * h * 0.03 : Math.sin(a.ph * 2.3) * h * 0.004;
+    // sprite pré-assombri s'il passe dans l'ombre d'un bâtiment
+    var src = spr, sx = r[0], sy = r[1], sw = r[2], shh = r[3];
+    var dark = Math.min(0.5, a.sh * 0.62) + rain * 0.12;
+    if (dark > 0.03) {
+      if (!tmp) { tmp = document.createElement('canvas'); tmp.width = 256; tmp.height = 200; tcx = tmp.getContext('2d'); }
+      tcx.globalCompositeOperation = 'source-over';
+      tcx.clearRect(0, 0, sw + 2, shh + 2);
+      tcx.drawImage(spr, r[0], r[1], sw, shh, 0, 0, sw, shh);
+      tcx.globalCompositeOperation = 'source-atop';
+      tcx.fillStyle = 'rgba(28,34,52,' + dark + ')';
+      tcx.fillRect(0, 0, sw, shh);
+      src = tmp; sx = 0; sy = 0;
+    }
     cx.save();
     cx.translate(x, y + bob);
-    if (rot) cx.rotate(rot);
-    if (a.flip) cx.scale(-1, 1);
-    cx.drawImage(spr, r[0], r[1], r[2], r[3], -w / 2, -h * K.foot, w, h);
+    if (a.lane.mir) cx.scale(-1, 1);                      // repère « axe bas-gauche / haut-droite »
+    var c = shearOf(a);
+    if (c) cx.transform(1, c, 0, 1, 0, 0);
+    if (walk) cx.rotate(Math.sin(a.ph) * 0.03);
+    if (G.m) { cx.scale(-1, 1); cx.drawImage(src, sx, sy, sw, shh, -(1 - G.a[0]) * w, -G.a[1] * h, w, h); }
+    else cx.drawImage(src, sx, sy, sw, shh, -G.a[0] * w, -G.a[1] * h, w, h);
     cx.restore();
-    // phares la nuit (avant du véhicule : en bas, côté du sens de marche)
-    if (night > 0.35 && a.kind !== 'pieton') {
-      var fx = x + (a.lane.dir === 'g' ? -1 : 1) * w * 0.42, fy = y - h * 0.22;
-      var gl = cx.createRadialGradient(fx, fy, 0, fx, fy, h * 0.9);
-      gl.addColorStop(0, 'rgba(255,240,200,' + (0.55 * night) + ')');
-      gl.addColorStop(1, 'rgba(255,240,200,0)');
-      cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = gl;
-      cx.fillRect(fx - h, fy - h, h * 2, h * 2); cx.restore();
+  }
+
+  // Phares la nuit (dessinés après l'assombrissement, sinon ils deviennent bleus)
+  // Point caché derrière un bâtiment du premier plan ?
+  function hidden(x, y) {
+    return cfg.masks.some(function (m) {
+      var inside = false;
+      for (var i = 0, j = m.length - 1; i < m.length; j = i++) {
+        if ((m[i][1] > y) !== (m[j][1] > y) && x < (m[j][0] - m[i][0]) * (y - m[i][1]) / (m[j][1] - m[i][1]) + m[i][0]) inside = !inside;
+      }
+      return inside;
+    });
+  }
+  function drawHeadlights(a) {
+    var g = geom(a), G = a.G, w = g.w, h = g.h;
+    if (night <= 0.35 || !G.lp || hidden(g.p[0], g.p[1])) return;
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    var col = G.rear ? '255,60,40' : '255,244,210', rr = h * (G.rear ? 0.16 : 0.35), al = (G.rear ? 0.6 : 0.5) * night;
+    G.lp.forEach(function (l) {
+      var f = local(a, l[0], l[1], w, h, g.p);
+      var gl = cx.createRadialGradient(f[0], f[1], 0, f[0], f[1], rr);
+      gl.addColorStop(0, 'rgba(' + col + ',' + al + ')'); gl.addColorStop(1, 'rgba(' + col + ',0)');
+      cx.fillStyle = gl; cx.fillRect(f[0] - rr, f[1] - rr, rr * 2, rr * 2);
+    });
+    if (!G.rear) {
+      // flaque de lumière sur la route, devant le véhicule
+      var p0 = posAt(a.lane, a.s), p1 = posAt(a.lane, a.s + h * 0.9), pr = h * 0.75;
+      var gp = cx.createRadialGradient(p1[0], p1[1], 0, p1[0], p1[1], pr);
+      gp.addColorStop(0, 'rgba(255,230,180,' + (0.2 * night) + ')'); gp.addColorStop(1, 'rgba(255,230,180,0)');
+      cx.fillStyle = gp;
+      cx.beginPath(); cx.ellipse(p1[0], p1[1], pr, pr * 0.45, Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), 0, Math.PI * 2); cx.fill();
     }
+    cx.restore();
+  }
+
+  function drawDust() {
+    if (!dust.length) return;
+    cx.save();
+    dust.forEach(function (d) {
+      var k = d.t / d.life, rr = d.r + (d.g - d.r) * k;
+      cx.globalAlpha = 0.2 * (1 - k) * (1 - night * 0.7);
+      cx.fillStyle = '#d8c3a0';
+      cx.beginPath(); cx.ellipse(d.x, d.y - k * 4, rr, rr * 0.6, 0, 0, Math.PI * 2); cx.fill();
+    });
+    cx.restore();
   }
 
   function drawPuddles() {
@@ -280,12 +537,12 @@
       cx.beginPath(); cx.ellipse(p[0] - 3, p[1] - 1, p[2] * 0.6 * grow, p[2] * 0.15 * grow, -0.5, Math.PI * 1.1, Math.PI * 1.7); cx.stroke();
       cx.restore();
     });
-    var cols = ['#e8e4dc', '#3d4a6b', '#b8463a', '#2f2f2f', '#d9c27a', '#6d8a5a'];
+    var cols = ['#8d8576', '#6a6e72', '#a59c8a', '#5c5249', '#9a8d6c', '#7c6f62'];
     cfg.trash.forEach(function (t, j) {
       for (var i = 0; i < 9; i++) {
         var a = (i * 2.4 + j), d = (i % 3) * 3.2;
         cx.fillStyle = cols[(i + j) % cols.length];
-        cx.beginPath(); cx.ellipse(t[0] + Math.cos(a) * d * 1.6, t[1] + Math.sin(a) * d * 0.6 - (i > 5 ? 3 : 0), 3.4, 2.4, a, 0, Math.PI * 2); cx.fill();
+        cx.beginPath(); cx.ellipse(t[0] + Math.cos(a) * d * 1.6, t[1] + Math.sin(a) * d * 0.5 - (i > 5 ? 1.5 : 0), 3.6, 1.7, 0, 0, Math.PI * 2); cx.fill();
       }
     });
   }
@@ -392,7 +649,10 @@
     });
     drawPuddles();
     drawSolarLamps(false);
-    agents.slice().sort(function (a, b) { return posAt(a.lane, a.s)[1] - posAt(b.lane, b.s)[1]; }).forEach(drawSprite);
+    var sorted = agents.slice().sort(function (a, b) { return posAt(a.lane, a.s)[1] - posAt(b.lane, b.s)[1]; });
+    sorted.forEach(drawGroundShadow);   // toutes les ombres d'abord : elles sont au sol
+    drawDust();
+    sorted.forEach(drawSprite);
     // premier plan
     cfg.masks.forEach(function (m) {
       cx.save(); cx.beginPath();
@@ -410,6 +670,7 @@
     }
     drawRain();
     drawNight();
+    if (night > 0.35) sorted.forEach(drawHeadlights);
     drawHover();
     drawHints();
   }
@@ -484,7 +745,7 @@
   }
 
   function drawPortrait() {
-    var c = el.querySelector('.sc-portrait'), g = c.getContext('2d'), r = R[cfg.portrait];
+    var c = el.querySelector('.sc-portrait'), g = c.getContext('2d'), r = ATLAS[cfg.portrait].r;
     g.clearRect(0, 0, c.width, c.height);
     // tête et buste : moitié haute du sprite
     var sh = r[3] * 0.5, sw = sh * c.width / c.height;
@@ -563,7 +824,9 @@
       bg = im[0]; spr = im[1];
       drawPortrait();
       lanes = cfg.lanes.map(prepLane);
-      agents = []; drops = []; ripples = [];
+      findCrossings();
+      shadeMap = cfg.shade ? decodeShade(cfg.shade) : null;
+      agents = []; drops = []; ripples = []; dust = [];
       birds = []; for (var i = 0; i < 5; i++) birds.push({ x: rnd(0, W), y: rnd(15, 110), v: rnd(25, 45), ph: rnd(0, 6) });
       clouds = []; for (var j = 0; j < 3; j++) clouds.push({ x: rnd(0, W), y: rnd(200, 650), r: rnd(260, 420), v: rnd(6, 12) });
       // saison cyclonique : averse possible à l'arrivée
