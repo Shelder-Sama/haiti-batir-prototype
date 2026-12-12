@@ -23,10 +23,22 @@
   };
   // Type d'élément : hauteur relative à un piéton, sens d'origine du sprite
   var KIND = {
-    taptap: { h: 1.6, foot: 0.86, shadow: 0.85, speed: [70, 95] },
-    moto: { h: 1.18, foot: 0.93, shadow: 0.6, speed: [85, 120] },
-    pieton: { h: 1.0, foot: 0.97, shadow: 0.45, speed: [20, 30] }
+    taptap: { h: 1.6, speed: [70, 95] },
+    moto: { h: 1.18, speed: [85, 120] },
+    pieton: { h: 1.0, speed: [20, 30] }
   };
+  // Contact au sol, mesuré sur les sprites (fractions de largeur/hauteur), dans le repère
+  // « regarde vers le bas à gauche ». a = centre de l'emprise au sol (posé sur le trajet),
+  // slope = pente à l'écran de l'axe du véhicule, quad = emprise au sol, wheels = points
+  // de contact, lamps = phares, hgt = hauteur du corps (pour l'ombre portée).
+  var GROUND = {
+    taptap: { a: [0.41, 0.77], slope: 0.435, quad: [[0.32, 0.995], [0.80, 0.745], [0.50, 0.545], [0.02, 0.795]],
+      wheels: [[0.32, 0.99], [0.80, 0.74], [0.09, 0.835], [0.57, 0.585]], lamps: [[0.04, 0.78], [0.2, 0.86]], hgt: 0.5 },
+    moto: { a: [0.45, 0.875], slope: 0.47, quad: [[0.10, 1.0], [0.80, 0.765], [0.80, 0.715], [0.10, 0.95]],
+      wheels: [[0.13, 0.99], [0.76, 0.75]], lamps: [[0.1, 0.62]], hgt: 0.55 },
+    pieton: { a: [0.48, 0.955], wheels: [[0.28, 0.99], [0.74, 0.9]], hgt: 0.9 }
+  };
+  var SUNV = [0.62, 0.2];   // direction des ombres portées dans l'illustration (vers la droite)
   var SP = {
     taptap: ['taptap_rouge', 'taptap_bus_turquoise', 'taptap_vert', 'taptap_bus_bleu'],
     motoG: ['moto_rouge_g', 'moto_jaune_g'],   // regardent à gauche
@@ -47,8 +59,8 @@
       credit: 'Illustration générée par IA, inspirée du marché en fer de Jacmel : ce n\'est pas une vue exacte.',
       // Voies : dir 'g' = vers le bas à gauche, 'd' = vers le bas à droite
       lanes: [
-        { dir: 'g', veh: true, rate: 0.26, pts: [[1390, 280], [1240, 312], [1140, 350], [1050, 410], [955, 485], [870, 560], [800, 630], [760, 700], [745, 810]] },
-        { dir: 'd', veh: true, rate: 0.2, pts: [[-70, 298], [100, 318], [210, 345], [290, 410], [370, 480], [450, 545], [530, 610], [590, 680], [615, 810]] },
+        { dir: 'g', veh: true, rate: 0.26, pts: [[1400, 278], [1240, 312], [1150, 352], [1085, 420], [960, 520], [850, 600], [700, 690], [620, 745], [570, 800]] },
+        { dir: 'd', veh: true, rate: 0.2, pts: [[-80, 296], [100, 318], [210, 345], [285, 405], [400, 495], [520, 580], [640, 665], [740, 735], [830, 800]] },
         { dir: 'g', veh: false, rate: 0.4, pts: [[1370, 290], [1250, 308], [1150, 334], [1088, 374], [1012, 440], [928, 503], [845, 580], [782, 638], [692, 700], [640, 810]] },
         { dir: 'd', veh: false, rate: 0.38, pts: [[-30, 312], [120, 327], [240, 352], [302, 432], [392, 494], [482, 546], [580, 598], [700, 640], [830, 690], [935, 810]] }
       ],
@@ -72,7 +84,9 @@
         { id: 'marchande', x: 588, y: 562, r: 30, label: 'Parler à Man Yvette, marchande', talk: true },
         { id: 'halle', x: 735, y: 255, r: 80, label: 'Le marché en fer' }
       ],
-      portrait: 'madan_sara_2'
+      portrait: 'madan_sara_2',
+      // ombre au sol (tools/build_shade_map.py) : 112 × 63, 0 = soleil, 255 = ombre
+      shade: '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'
     }
   };
 
@@ -155,7 +169,7 @@
       var dx = L.pts[i][0] - L.pts[i - 1][0], dy = L.pts[i][1] - L.pts[i - 1][1];
       acc.push(acc[i - 1] + Math.sqrt(dx * dx + dy * dy));
     }
-    return { dir: L.dir, veh: L.veh, rate: L.rate, pts: L.pts, acc: acc, len: acc[acc.length - 1], timer: rnd(0, 3) };
+    return { dir: L.dir, veh: L.veh, rate: L.rate, pts: L.pts, acc: acc, len: acc[acc.length - 1], timer: rnd(0, 3), cross: [] };
   }
   function posAt(L, s) {
     var a = L.acc, i = 1;
@@ -164,20 +178,54 @@
     t = Math.max(0, Math.min(1, t));
     return [lerp(L.pts[i - 1][0], L.pts[i][0], t), lerp(L.pts[i - 1][1], L.pts[i][1], t)];
   }
+  // Pente de la route à l'écran (dy / |dx|) autour de s, lissée sur ±25 px
+  function slopeAt(L, s) {
+    var p = posAt(L, Math.max(0, s - 25)), q = posAt(L, Math.min(L.len, s + 25));
+    var dx = Math.abs(q[0] - p[0]), dy = q[1] - p[1];
+    return Math.max(-0.2, Math.min(1.1, dy / Math.max(dx, 1)));
+  }
+  // Croisements entre voies de véhicules (pour céder le passage)
+  function findCrossings() {
+    var vl = lanes.filter(function (L) { return L.veh; });
+    for (var i = 0; i < vl.length; i++) for (var j = i + 1; j < vl.length; j++) {
+      var A = vl[i], B = vl[j];
+      for (var u = 1; u < A.pts.length; u++) for (var v = 1; v < B.pts.length; v++) {
+        var p = A.pts[u - 1], r = [A.pts[u][0] - p[0], A.pts[u][1] - p[1]];
+        var q = B.pts[v - 1], t = [B.pts[v][0] - q[0], B.pts[v][1] - q[1]];
+        var den = r[0] * t[1] - r[1] * t[0]; if (Math.abs(den) < 1e-6) continue;
+        var ta = ((q[0] - p[0]) * t[1] - (q[1] - p[1]) * t[0]) / den, tb = ((q[0] - p[0]) * r[1] - (q[1] - p[1]) * r[0]) / den;
+        if (ta < 0 || ta > 1 || tb < 0 || tb > 1) continue;
+        var sa = A.acc[u - 1] + ta * (A.acc[u] - A.acc[u - 1]), sb = B.acc[v - 1] + tb * (B.acc[v] - B.acc[v - 1]);
+        A.cross.push({ s: sa, other: B, os: sb, y: p[1] + ta * r[1] });
+        B.cross.push({ s: sb, other: A, os: sa, y: p[1] + ta * r[1] });
+      }
+    }
+  }
+
+  // Ombre au sol de l'illustration (0 soleil … 1 ombre) à un point de l'image
+  var shadeMap = null;
+  function decodeShade(b64) {
+    var bin = atob(b64), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  function shadeAt(x, y) {
+    if (!shadeMap) return 0;
+    var gx = Math.max(0, Math.min(111, Math.floor(x / W * 112))), gy = Math.max(0, Math.min(62, Math.floor(y / H * 63)));
+    return shadeMap[gy * 112 + gx] / 255;
+  }
 
   function spawn(L, s) {
-    var kind, name, flip;
+    var kind, name;
     if (L.veh) {
-      var r = Math.random();
-      if (L.dir === 'g' && r < 0.45) { kind = 'taptap'; name = pick(SP.taptap); flip = false; }
-      else { kind = 'moto'; if (L.dir === 'g') { name = pick(SP.motoG); flip = false; } else { name = pick(SP.motoD); flip = false; } }
-      if (L.dir === 'd' && Math.random() < 0.4) { name = pick(SP.motoG); flip = true; }
-    } else {
-      kind = 'pieton'; name = pick(SP.pieton); flip = L.dir === 'd';
-    }
-    var K = KIND[kind];
-    agents.push({ lane: L, s: s || 0, kind: kind, name: name, flip: flip, v0: rnd(K.speed[0], K.speed[1]) * (kind === 'pieton' && rain > 0.5 ? 1.5 : 1),
-      side: kind === 'pieton' ? rnd(-10, 10) : 0, ph: rnd(0, 6.28), v: 0 });
+      if (L.dir === 'g' && Math.random() < 0.45) { kind = 'taptap'; name = pick(SP.taptap); }
+      else { kind = 'moto'; name = pick(Math.random() < 0.5 ? SP.motoG : SP.motoD); }
+    } else { kind = 'pieton'; name = pick(SP.pieton); }
+    var K = KIND[kind], s0 = s || 0;
+    var v0 = rnd(K.speed[0], K.speed[1]) * (kind === 'pieton' && rain > 0.5 ? 1.5 : 1);
+    var p0 = posAt(L, s0);
+    agents.push({ lane: L, s: s0, kind: kind, name: name, native: /_d$/.test(name) ? 'd' : 'g', v0: v0, v: v0 * 0.8,
+      side: kind === 'pieton' ? rnd(-10, 10) : 0, ph: rnd(0, 6.28), sl: slopeAt(L, s0), sh: shadeAt(p0[0], p0[1]), dust: 0 });
   }
 
   function density(veh) {
@@ -187,6 +235,23 @@
     return m;
   }
 
+  // Doit-il céder le passage au croisement ? (premier arrivé, premier passé)
+  function mustYield(a, len) {
+    var cs = a.lane.cross;
+    for (var i = 0; i < cs.length; i++) {
+      var c = cs[i], d = c.s - a.s;
+      if (d < len * 0.4 || d > len * 2.6) continue;           // trop loin, ou déjà engagé
+      for (var j = 0; j < agents.length; j++) {
+        var b = agents[j];
+        if (b.lane !== c.other) continue;
+        var db = c.os - b.s;
+        if (db > -len * 0.9 && (db < len * 0.4 || db < d)) return Math.max(0, d - len * 0.9);
+      }
+    }
+    return -1;
+  }
+
+  var dust = [];
   function step(dt) {
     time += dt;
     // transitions jour/nuit et pluie
@@ -198,22 +263,44 @@
       L.timer -= dt * L.rate * density(L.veh);
       if (L.timer <= 0) {
         L.timer = rnd(0.6, 1.6);
-        var blocked = agents.some(function (a) { return a.lane === L && a.s < persH(L.pts[0][1]) * 3; });
+        var blocked = agents.some(function (a) { return a.lane === L && a.s < persH(L.pts[0][1]) * 3.5; });
         if (!blocked) spawn(L, 0);
       }
     });
-    // déplacements (avec file d'attente sur la même voie)
+    // déplacements : file d'attente, priorité au croisement, accélération douce
     agents.forEach(function (a) {
-      var p = posAt(a.lane, a.s), k = persH(p[1]) / persH(700);
-      var v = a.v0 * k;
+      var p = posAt(a.lane, a.s), ph = persH(p[1]), k = ph / persH(700);
+      var target = a.v0 * k;
       if (a.lane.veh) {
-        var gap = persH(p[1]) * (a.kind === 'taptap' ? 3.2 : 2.2), ahead = null;
+        var len = ph * (a.kind === 'taptap' ? 2.6 : 1.6), ahead = null;
         agents.forEach(function (b) { if (b !== a && b.lane === a.lane && b.s > a.s && (!ahead || b.s < ahead.s)) ahead = b; });
-        if (ahead && ahead.s - a.s < gap) v = Math.min(v, ahead.v * 0.9);
+        if (ahead) {
+          var gap = ahead.s - a.s - ph * (ahead.kind === 'taptap' ? 2.2 : 1.4) - len * 0.5;
+          if (gap < len) target = Math.min(target, Math.max(0, ahead.v * (gap / len)));
+        }
+        var y = mustYield(a, len);
+        if (y >= 0) target = Math.min(target, y * 1.5);
       }
-      a.v = v; a.s += v * dt; a.ph += dt * (a.kind === 'pieton' ? v * 0.22 : 6);
+      var acc = target > a.v ? 1.2 : 4;                         // freine plus vite qu'il n'accélère
+      a.v += (target - a.v) * Math.min(1, dt * acc);
+      a.s += a.v * dt;
+      a.ph += dt * (a.kind === 'pieton' ? a.v * 0.22 : a.v * 0.08);
+      a.sl += (slopeAt(a.lane, a.s) - a.sl) * Math.min(1, dt * 3);
+      a.sh += (shadeAt(p[0], p[1]) - a.sh) * Math.min(1, dt * 6);
+      // poussière soulevée par les roues arrière (sol sec seulement)
+      if (a.kind !== 'pieton' && rain < 0.3 && a.v > 8) {
+        a.dust += dt * a.v * (a.kind === 'taptap' ? 0.09 : 0.05);
+        while (a.dust > 1) {
+          a.dust -= 1;
+          var G = GROUND[a.kind], hh = ph * KIND[a.kind].h, rw = hh * (spr ? R[a.name][2] / R[a.name][3] : 1);
+          var w0 = local(a, G.wheels[1][0], G.wheels[1][1], rw, hh, p);
+          dust.push({ x: w0[0] + rnd(-3, 3), y: w0[1] - 2, vx: (a.lane.dir === 'g' ? 1 : -1) * rnd(4, 12), vy: rnd(-6, -2), r: ph * 0.05, g: ph * 0.22, t: 0, life: rnd(0.9, 1.5) });
+        }
+      }
     });
     agents = agents.filter(function (a) { return a.s < a.lane.len; });
+    dust.forEach(function (d) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; });
+    dust = dust.filter(function (d) { return d.t < d.life; });
     // pluie
     if (rain > 0.05) {
       var want = Math.floor(rain * 420);
@@ -229,37 +316,134 @@
     clouds.forEach(function (c) { c.x += c.v * dt; if (c.x - c.r > W) c.x = -c.r; });
   }
 
+  // ---- Géométrie d'un élément ----
+  // Le sprite est dessiné dans le repère « regarde à gauche » (miroir si la voie va à droite),
+  // puis cisaillé verticalement pour que son axe suive la pente de la route : les verticales
+  // restent verticales et les roues restent sur la chaussée.
+  function shearOf(a) { return a.kind === 'pieton' ? 0 : Math.max(-0.5, Math.min(0.35, GROUND[a.kind].slope - a.sl)); }
+  function local(a, nx, ny, w, h, p) {
+    var G = GROUND[a.kind], u = (nx - G.a[0]) * w, v = (ny - G.a[1]) * h + shearOf(a) * u;
+    return [p[0] + a.side + (a.lane.dir === 'd' ? -u : u), p[1] + v];
+  }
+  function geom(a) {
+    var p = posAt(a.lane, a.s), r = R[a.name], h = persH(p[1]) * KIND[a.kind].h;
+    return { p: p, r: r, h: h, w: h * r[2] / r[3] };
+  }
+
+  // Enveloppe convexe (chaîne monotone) : emprise ∪ emprise projetée = ombre portée
+  function hull(pts) {
+    pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i;
+    for (i = 0; i < pts.length; i++) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], pts[i]) <= 0) lo.pop(); lo.push(pts[i]); }
+    for (i = pts.length - 1; i >= 0; i--) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], pts[i]) <= 0) up.pop(); up.push(pts[i]); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+
   // ---- Dessin ----
-  function drawSprite(a) {
-    var p = posAt(a.lane, a.s), r = R[a.name], K = KIND[a.kind];
-    var h = persH(p[1]) * K.h, w = h * r[2] / r[3];
-    var x = p[0] + a.side, y = p[1];
-    var bob = a.kind === 'pieton' ? -Math.abs(Math.sin(a.ph)) * h * 0.035 : Math.sin(a.ph) * h * 0.006;
-    var rot = a.kind === 'pieton' ? Math.sin(a.ph) * 0.035 : 0;
-    // ombre
+  function shadowStrength() { return (1 - night * 0.75) * (1 - rain * 0.55); }
+
+  function drawGroundShadow(a) {
+    var g = geom(a), G = GROUND[a.kind], st = shadowStrength(), sh = a.sh;
+    var cast = st * (1 - sh * 1.2);                     // à l'ombre d'un bâtiment : pas d'ombre portée
     cx.save();
-    cx.globalAlpha = 0.28 * (1 - night * 0.6) * (1 - rain * 0.5);
-    cx.fillStyle = '#2a2116';
-    cx.beginPath();
-    cx.ellipse(x + w * 0.1, y, w * K.shadow * 0.5, w * K.shadow * 0.16, 0, 0, Math.PI * 2);
-    cx.fill();
+    cx.fillStyle = '#21180e';
+    if (G.quad) {
+      var q = G.quad.map(function (c) { return local(a, c[0], c[1], g.w, g.h, g.p); });
+      // ombre portée : union de l'emprise translatée vers le soleil
+      if (cast > 0.02) {
+        var L = G.hgt * g.h, sx = SUNV[0] * L, sy = SUNV[1] * L;
+        cx.globalAlpha = 0.26 * cast;
+        var hp = hull(q.concat(q.map(function (c) { return [c[0] + sx, c[1] + sy]; })));
+        cx.beginPath();
+        hp.forEach(function (c, i) { if (i) cx.lineTo(c[0], c[1]); else cx.moveTo(c[0], c[1]); });
+        cx.closePath(); cx.fill();
+      }
+      // occlusion sous le véhicule : emprise légèrement agrandie, deux passes douces
+      var cxm = 0, cym = 0; q.forEach(function (c) { cxm += c[0] / 4; cym += c[1] / 4; });
+      [[1.18, 0.16], [1.0, 0.26]].forEach(function (f) {
+        cx.globalAlpha = f[1] * Math.max(0.35, st);
+        cx.beginPath();
+        q.forEach(function (c, i) { var x = cxm + (c[0] - cxm) * f[0], y = cym + (c[1] - cym) * f[0]; if (i) cx.lineTo(x, y); else cx.moveTo(x, y); });
+        cx.closePath(); cx.fill();
+      });
+    } else if (cast > 0.02) {
+      // piéton : ombre portée allongée vers le soleil
+      var f0 = local(a, G.a[0], G.a[1], g.w, g.h, g.p), Lp = G.hgt * g.h * 0.45;
+      cx.globalAlpha = 0.22 * cast;
+      cx.beginPath();
+      cx.ellipse(f0[0] + SUNV[0] * Lp * 0.5, f0[1] + SUNV[1] * Lp * 0.5, Lp * 0.55, g.w * 0.16, Math.atan2(SUNV[1], SUNV[0]), 0, Math.PI * 2);
+      cx.fill();
+    }
+    // contact des roues / des pieds : petites taches sombres et nettes
+    cx.globalAlpha = 0.5 * Math.max(0.45, st);
+    G.wheels.forEach(function (c) {
+      var wp = local(a, c[0], c[1], g.w, g.h, g.p), rr = g.h * (a.kind === 'pieton' ? 0.05 : 0.045);
+      cx.beginPath(); cx.ellipse(wp[0], wp[1] - rr * 0.1, rr * 1.3, rr * 0.45, 0, 0, Math.PI * 2); cx.fill();
+    });
     cx.restore();
-    // sprite
+  }
+
+  var tmp = null, tcx = null;
+  function drawSprite(a) {
+    var g = geom(a), G = GROUND[a.kind], r = g.r, w = g.w, h = g.h, x = g.p[0] + a.side, y = g.p[1];
+    var walk = a.kind === 'pieton';
+    var bob = walk ? -Math.abs(Math.sin(a.ph)) * h * 0.03 : Math.sin(a.ph * 2.3) * h * 0.004;
+    // sprite pré-assombri s'il passe dans l'ombre d'un bâtiment
+    var src = spr, sx = r[0], sy = r[1], sw = r[2], shh = r[3];
+    var dark = Math.min(0.5, a.sh * 0.62) + rain * 0.12;
+    if (dark > 0.03) {
+      if (!tmp) { tmp = document.createElement('canvas'); tmp.width = 256; tmp.height = 200; tcx = tmp.getContext('2d'); }
+      tcx.globalCompositeOperation = 'source-over';
+      tcx.clearRect(0, 0, sw + 2, shh + 2);
+      tcx.drawImage(spr, r[0], r[1], sw, shh, 0, 0, sw, shh);
+      tcx.globalCompositeOperation = 'source-atop';
+      tcx.fillStyle = 'rgba(28,34,52,' + dark + ')';
+      tcx.fillRect(0, 0, sw, shh);
+      src = tmp; sx = 0; sy = 0;
+    }
     cx.save();
     cx.translate(x, y + bob);
-    if (rot) cx.rotate(rot);
-    if (a.flip) cx.scale(-1, 1);
-    cx.drawImage(spr, r[0], r[1], r[2], r[3], -w / 2, -h * K.foot, w, h);
+    if (a.lane.dir === 'd') cx.scale(-1, 1);              // repère « regarde à gauche »
+    var c = shearOf(a);
+    if (c) cx.transform(1, c, 0, 1, 0, 0);
+    if (walk) cx.rotate(Math.sin(a.ph) * 0.03);
+    if (a.native === 'd') { cx.scale(-1, 1); cx.drawImage(src, sx, sy, sw, shh, -(1 - G.a[0]) * w, -G.a[1] * h, w, h); }
+    else cx.drawImage(src, sx, sy, sw, shh, -G.a[0] * w, -G.a[1] * h, w, h);
     cx.restore();
-    // phares la nuit (avant du véhicule : en bas, côté du sens de marche)
-    if (night > 0.35 && a.kind !== 'pieton') {
-      var fx = x + (a.lane.dir === 'g' ? -1 : 1) * w * 0.42, fy = y - h * 0.22;
-      var gl = cx.createRadialGradient(fx, fy, 0, fx, fy, h * 0.9);
-      gl.addColorStop(0, 'rgba(255,240,200,' + (0.55 * night) + ')');
-      gl.addColorStop(1, 'rgba(255,240,200,0)');
-      cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = gl;
-      cx.fillRect(fx - h, fy - h, h * 2, h * 2); cx.restore();
-    }
+  }
+
+  // Phares la nuit (dessinés après l'assombrissement, sinon ils deviennent bleus)
+  function drawHeadlights(a) {
+    var g = geom(a), G = GROUND[a.kind], w = g.w, h = g.h;
+    if (night <= 0.35 || !G.lamps) return;
+
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      G.lamps.forEach(function (l) {
+        var f = local(a, l[0], l[1], w, h, g.p), rr = h * 0.35;
+        var gl = cx.createRadialGradient(f[0], f[1], 0, f[0], f[1], rr);
+        gl.addColorStop(0, 'rgba(255,244,210,' + (0.5 * night) + ')'); gl.addColorStop(1, 'rgba(255,244,210,0)');
+        cx.fillStyle = gl; cx.fillRect(f[0] - rr, f[1] - rr, rr * 2, rr * 2);
+      });
+      var dir = a.lane.dir === 'g' ? -1 : 1, fr = local(a, G.quad[0][0] - 0.25, G.quad[0][1] + 0.1, w, h, g.p);
+      var pool = [fr[0] + dir * h * 0.2, fr[1] + h * 0.1 + h * a.sl * 0.2], pr = h * 0.75;
+      var gp = cx.createRadialGradient(pool[0], pool[1], 0, pool[0], pool[1], pr);
+      gp.addColorStop(0, 'rgba(255,230,180,' + (0.28 * night) + ')'); gp.addColorStop(1, 'rgba(255,230,180,0)');
+      cx.fillStyle = gp;
+      cx.beginPath(); cx.ellipse(pool[0], pool[1], pr, pr * 0.45, Math.atan2(a.sl, dir) , 0, Math.PI * 2); cx.fill();
+      cx.restore();
+  }
+
+  function drawDust() {
+    if (!dust.length) return;
+    cx.save();
+    dust.forEach(function (d) {
+      var k = d.t / d.life, rr = d.r + (d.g - d.r) * k;
+      cx.globalAlpha = 0.2 * (1 - k) * (1 - night * 0.7);
+      cx.fillStyle = '#d8c3a0';
+      cx.beginPath(); cx.ellipse(d.x, d.y - k * 4, rr, rr * 0.6, 0, 0, Math.PI * 2); cx.fill();
+    });
+    cx.restore();
   }
 
   function drawPuddles() {
@@ -280,12 +464,12 @@
       cx.beginPath(); cx.ellipse(p[0] - 3, p[1] - 1, p[2] * 0.6 * grow, p[2] * 0.15 * grow, -0.5, Math.PI * 1.1, Math.PI * 1.7); cx.stroke();
       cx.restore();
     });
-    var cols = ['#e8e4dc', '#3d4a6b', '#b8463a', '#2f2f2f', '#d9c27a', '#6d8a5a'];
+    var cols = ['#8d8576', '#6a6e72', '#a59c8a', '#5c5249', '#9a8d6c', '#7c6f62'];
     cfg.trash.forEach(function (t, j) {
       for (var i = 0; i < 9; i++) {
         var a = (i * 2.4 + j), d = (i % 3) * 3.2;
         cx.fillStyle = cols[(i + j) % cols.length];
-        cx.beginPath(); cx.ellipse(t[0] + Math.cos(a) * d * 1.6, t[1] + Math.sin(a) * d * 0.6 - (i > 5 ? 3 : 0), 3.4, 2.4, a, 0, Math.PI * 2); cx.fill();
+        cx.beginPath(); cx.ellipse(t[0] + Math.cos(a) * d * 1.6, t[1] + Math.sin(a) * d * 0.5 - (i > 5 ? 1.5 : 0), 3.6, 1.7, 0, 0, Math.PI * 2); cx.fill();
       }
     });
   }
@@ -392,7 +576,10 @@
     });
     drawPuddles();
     drawSolarLamps(false);
-    agents.slice().sort(function (a, b) { return posAt(a.lane, a.s)[1] - posAt(b.lane, b.s)[1]; }).forEach(drawSprite);
+    var sorted = agents.slice().sort(function (a, b) { return posAt(a.lane, a.s)[1] - posAt(b.lane, b.s)[1]; });
+    sorted.forEach(drawGroundShadow);   // toutes les ombres d'abord : elles sont au sol
+    drawDust();
+    sorted.forEach(drawSprite);
     // premier plan
     cfg.masks.forEach(function (m) {
       cx.save(); cx.beginPath();
@@ -410,6 +597,7 @@
     }
     drawRain();
     drawNight();
+    if (night > 0.35) sorted.forEach(drawHeadlights);
     drawHover();
     drawHints();
   }
@@ -563,7 +751,9 @@
       bg = im[0]; spr = im[1];
       drawPortrait();
       lanes = cfg.lanes.map(prepLane);
-      agents = []; drops = []; ripples = [];
+      findCrossings();
+      shadeMap = cfg.shade ? decodeShade(cfg.shade) : null;
+      agents = []; drops = []; ripples = []; dust = [];
       birds = []; for (var i = 0; i < 5; i++) birds.push({ x: rnd(0, W), y: rnd(15, 110), v: rnd(25, 45), ph: rnd(0, 6) });
       clouds = []; for (var j = 0; j < 3; j++) clouds.push({ x: rnd(0, W), y: rnd(200, 650), r: rnd(260, 420), v: rnd(6, 12) });
       // saison cyclonique : averse possible à l'arrivée

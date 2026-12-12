@@ -1,3 +1,8 @@
+"""Planches de sprites sur fond vert -> atlas assets/scenes/sprites.webp (scene.js).
+
+Usage : python3 tools/build_sprites.py <dossier des planches 3.webp 4.webp 5.png> <dossier de sortie>
+Dépendances : numpy, pillow.
+"""
 import sys, json, numpy as np
 from PIL import Image
 src = sys.argv[1]; out = sys.argv[2]
@@ -24,7 +29,17 @@ items = []
 items += key(src + '/3.webp', ['taptap_rouge', 'taptap_bus_turquoise', 'taptap_vert', 'taptap_bus_bleu'])
 items += key(src + '/4.webp', ['moto_rouge_g', 'moto_bleue_d', 'moto_jaune_g', 'moto_verte_d'])
 items += key(src + '/5.png', ['madan_sara_1', 'madan_sara_2', 'passant_1', 'passante_2'])
-# downscale to max height 150 (vehicles 170)
+# étalonnage : rapprocher les couleurs de l'illustration (moins saturé, plus chaud)
+def grade(im):
+    a = np.asarray(im).astype(np.float32)
+    rgb, al = a[..., :3], a[..., 3:]
+    lum = (rgb * [0.299, 0.587, 0.114]).sum(-1, keepdims=True)
+    rgb = lum + (rgb - lum) * 0.86            # saturation
+    rgb = 128 + (rgb - 128) * 0.93            # contraste
+    rgb = rgb * [1.02, 0.99, 0.93]            # teinte chaude
+    return Image.fromarray(np.dstack([rgb.clip(0, 255), al]).astype(np.uint8), 'RGBA')
+items = [(n, grade(im)) for n, im in items]
+# downscale to max height 150 (vehicles 190)
 packed = []
 for n, im in items:
     s = (190 if n.startswith('taptap') else 150) / im.height

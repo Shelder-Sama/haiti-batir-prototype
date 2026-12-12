@@ -119,7 +119,11 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
   avec des personnages cliquables dont le dialogue déclenche l'enquête du jeu (`api.investigate`).
   Aucune logique de jeu dans `scene.js`. Images dans `assets/scenes/` : un fond WebP par scène
   (1344 × 756) et un atlas `sprites.webp` produit par `tools/build_sprites.py` (détourage du fond
-  vert). Toujours afficher la mention « illustration générée par IA, pas une vue exacte » et relire
+  vert, étalonnage des couleurs). Ancrage au sol : chaque type de sprite a son emprise, ses points
+  de contact et la pente de son axe (`GROUND` dans `scene.js`, mesurés sur les sprites) ; le sprite
+  est cisaillé pour suivre la pente de la route, avec ombre de contact, ombre portée vers la droite
+  (sens des ombres de l'illustration) et assombrissement dans l'ombre des bâtiments (carte
+  `shade` produite par `tools/build_shade_map.py`). Toujours afficher la mention « illustration générée par IA, pas une vue exacte » et relire
   chaque image : pas de clichés, pas de misérabilisme, pas de visage de personne réelle.
 - Pas d'images lourdes : icônes en CSS/emoji (sauf les illustrations des scènes, ~300 Ko chacune).
   Pas d'ombres/flous CSS coûteux.
@@ -136,6 +140,7 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
   data/commune.js   copie de commune.json pour l'ouverture en file:// (générée)
   data/jacmel3d.js  géographie détaillée pour la vue 3D (générée, ne pas éditer)
   tools/            build_sprites.py (planches fond vert → atlas des scènes),
+                    build_shade_map.py (carte d'ombre d'une scène),
                     build_real_data.py (Overture + relief → jacmel3d.js et
                     corrections de commune.json), build_data.mjs (json → js),
                     fetch_osm.mjs (ancienne voie Overpass)
