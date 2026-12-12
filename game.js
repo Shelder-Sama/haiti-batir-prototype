@@ -881,6 +881,8 @@
       '<h3>' + (GLYPH[p.kind] || '📍') + ' ' + p.name + '</h3>' +
       '<p>' + (p.desc || '') + '</p>' +
       (p.approx ? '<p class="small muted">Position approximative.</p>' : '');
+    if (SCENE_PLACES[id]) html += '<div class="row"><button class="btn scene-btn" data-scene="' + id + '">🚶 Se rendre sur place</button>' +
+      '<span class="small muted" style="align-self:center">Parlez aux habitants pour enquêter.</span></div>';
     if (!inv) {
       html += '<div class="row"><button class="btn solid" data-investigate="' + id + '" ' + (S.inquiries <= 0 || S.over ? 'disabled' : '') + '>🔎 Enquêter (1 jour d\'enquête)</button>' +
         '<span class="small muted" style="align-self:center">' + S.inquiries + ' jour(s) restant(s) ce mois-ci</span></div>';
@@ -897,6 +899,24 @@
         (CLEAR_INFO[id] ? '<div class="fact"><b>Le saviez-vous ?</b> ' + CLEAR_INFO[id] + '</div>' : '');
     }
     openModal(html);
+  }
+
+  // ---- Scènes immersives (scene.js, chargé à la demande) ----
+  var SCENE_PLACES = { marche_fer: true };
+  function openScene(id) {
+    var go = function () {
+      closeModal();
+      if (View) View.setAnim(false);   // la carte se met en pause derrière la scène
+      window.JacmelScene.open(id, {
+        state: function () { return S; },
+        problemAt: problemAt,
+        problems: PROBLEMS,
+        investigate: function (pl) { investigate(pl); },
+        onClose: function () { if (View) View.setAnim($('#toggle-anim').checked); }
+      });
+    };
+    if (window.JacmelScene) go();
+    else loadScript('scene.js', 15000).then(go).catch(function () { toast('Impossible de charger la scène.'); });
   }
 
   function openLoan() {
@@ -1003,7 +1023,8 @@
       var b = e.target.closest('button');
       if (!b || b.disabled) return;
       var d = b.dataset;
-      if (d.investigate) investigate(d.investigate);
+      if (d.scene) openScene(d.scene);
+      else if (d.investigate) investigate(d.investigate);
       else if (d.launch) launchProject(d.launch, false);
       else if (d.konbit) launchProject(d.konbit, true);
       else if (d.loan) requestLoan(+d.loan);

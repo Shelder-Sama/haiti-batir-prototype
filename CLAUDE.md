@@ -113,7 +113,16 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
   - viser < 80 appels de dessin et < 1 million de triangles affichés
     (mesuré : ~45 / ~600 000 en vue d'accueil, ~70 / ~900 000 au pire) ;
   - données 3D : ~2,1 Mo (chargées une fois) ; mémoire JS ~80 Mo.
-- Pas d'images lourdes : icônes en CSS/emoji. Pas d'ombres/flous CSS coûteux.
+- **Scènes immersives** (`scene.js`, chargé à la demande depuis la fiche d'un lieu :
+  « Se rendre sur place ») : une illustration fixe (générée par IA) animée par le code en
+  Canvas 2D (tap-taps, motos, piétons sur des trajets tracés, jour/nuit, pluie, éclairage),
+  avec des personnages cliquables dont le dialogue déclenche l'enquête du jeu (`api.investigate`).
+  Aucune logique de jeu dans `scene.js`. Images dans `assets/scenes/` : un fond WebP par scène
+  (1344 × 756) et un atlas `sprites.webp` produit par `tools/build_sprites.py` (détourage du fond
+  vert). Toujours afficher la mention « illustration générée par IA, pas une vue exacte » et relire
+  chaque image : pas de clichés, pas de misérabilisme, pas de visage de personne réelle.
+- Pas d'images lourdes : icônes en CSS/emoji (sauf les illustrations des scènes, ~300 Ko chacune).
+  Pas d'ombres/flous CSS coûteux.
 - Fichiers :
   ```
   index.html        structure de l'interface
@@ -121,10 +130,13 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
   game.js           logique du jeu, interface, choix et chargement de la vue
   view3d.js         vue 3D isométrique (Three.js)
   view2d.js         vue 2D de repli (Leaflet + Canvas 2D)
+  scene.js          scènes immersives (illustration + animation Canvas 2D)
+  assets/scenes/    fonds des scènes (WebP) et atlas des personnages/véhicules
   data/commune.json données géographiques allégées (source de vérité du jeu)
   data/commune.js   copie de commune.json pour l'ouverture en file:// (générée)
   data/jacmel3d.js  géographie détaillée pour la vue 3D (générée, ne pas éditer)
-  tools/            build_real_data.py (Overture + relief → jacmel3d.js et
+  tools/            build_sprites.py (planches fond vert → atlas des scènes),
+                    build_real_data.py (Overture + relief → jacmel3d.js et
                     corrections de commune.json), build_data.mjs (json → js),
                     fetch_osm.mjs (ancienne voie Overpass)
   lib/three/        Three.js r147 (repli local du CDN)

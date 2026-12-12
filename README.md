@@ -17,6 +17,10 @@ Three.js est chargé depuis le CDN jsDelivr, ou depuis `lib/three/` si le CDN es
 Le bouton 🎯 recentre sur le centre historique ; « Vue 2D » bascule vers la carte Leaflet (plus légère), dont le fond OpenStreetMap demande une connexion.
 Le bouton « Qualité haute / légère » allège la végétation pour les petits PC. Dézoomez pour voir toute la commune et ses 11 sections communales.
 
+**Scènes immersives** : dans la fiche du marché en fer, « 🚶 Se rendre sur place » ouvre une scène animée
+(circulation, madan sara, nuit, pluie). Parlez à Man Yvette pour enquêter. Les illustrations sont générées par IA et
+ne sont pas des vues exactes de Jacmel.
+
 ## Comment jouer
 
 1. **Enquêter** : cliquez sur les lieux marqués **?** (3 jours d'enquête par mois). Les problèmes cachés rejoignent le **Carnet du Maire**.
