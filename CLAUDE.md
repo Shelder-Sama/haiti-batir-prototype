@@ -86,18 +86,33 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
 - Les deux vues exposent la **même interface** (`init(ctx)`, `refreshPlace(id)`,
   `refreshAll()`, `setLayers(layers)`, `setAnim(on)`, `focus(id)`, `recenter()`).
   Elles ne contiennent **aucune logique de jeu** : elles lisent l'état via `ctx`.
+- **Vue 3D fidèle à la vraie Jacmel, à l'échelle réelle** (1 unité = 1 m, x vers l'est,
+  z vers le sud, origine = `meta.center`). Données de `data/jacmel3d.js` :
+  relief réel (tuiles Terrarium : SRTM + bathymétrie), occupation du sol (ESA WorldCover),
+  emprises réelles des bâtiments, routes, rivières, côte, piste de l'aéroport, wharfs
+  (OpenStreetMap / Microsoft / Google via Overture Maps). **Les hauteurs des bâtiments
+  sont estimées** (aucune donnée de hauteur n'existe pour Jacmel) : le dire si on en parle.
+  Les lieux du jeu sont posés sur la vraie emprise la plus proche (`anchors`) ;
+  les modèles des bâtiments emblématiques restent schématiques.
+- **Attribution obligatoire** (licence ODbL d'OpenStreetMap) : la mention affichée en
+  bas de la vue 3D ne doit pas être retirée.
 - **Budget performance 3D** (GPU intégré, 4 Go de RAM) :
-  - bâtiments fixes **fusionnés en un seul maillage** (sélection au clic par plage
-    de triangles) ; maisons, arbres, véhicules, lampadaires en `InstancedMesh` ;
-  - matériaux Lambert/Basic (Phong « flat » pour le terrain), **pas d'ombres
-    portées**, pas de post-traitement ;
-  - `pixelRatio` ≤ 1,25, ~30 images/s maximum, pause onglet caché, rendu à la
-    demande quand l'animation est coupée ;
+  - relief en 2 grilles (100 m commune, 20 m ville) découpées en tuiles ;
+  - bâtiments de la ville fusionnés par tuiles de 1 km (14 500 emprises) ;
+    lieux du jeu fusionnés en **un seul maillage** (sélection au clic par plage de triangles) ;
+  - maisons rurales (77 600) et arbres **générés par tuiles de 1,5 km autour de la
+    caméra seulement** (streaming), nuage de points en vue lointaine ;
+  - matériaux Lambert/Basic, **pas de carte d'ombres temps réel** : ombres portées
+    « cuites » au sol (projection des emprises selon le soleil), pas de post-traitement ;
+  - sRGB + tone mapping ACES, ciel en dégradé, brume légère ;
+  - `pixelRatio` ≤ 1,25 (≤ 1 en qualité légère), ~30 images/s maximum, pause onglet
+    caché, rendu à la demande quand l'animation est coupée ;
+  - bouton « Qualité haute / légère » (clé `jacmel_qualite`) : densité de végétation
+    et rayon de streaming ;
   - textures générées sur canvas (aucune image à télécharger) ;
-  - viser < 60 appels de dessin et < 250 000 triangles (actuellement ~37 / ~195 000).
-- **Projection 3D** : GPS → mètres → distance compressée autour du centre
-  historique (centre agrandi, mornes rapprochés). C'est une représentation
-  **stylisée** : ne pas en tirer de distances réelles.
+  - viser < 80 appels de dessin et < 1 million de triangles affichés
+    (mesuré : ~45 / ~600 000 en vue d'accueil, ~70 / ~900 000 au pire) ;
+  - données 3D : ~2,1 Mo (chargées une fois) ; mémoire JS ~80 Mo.
 - Pas d'images lourdes : icônes en CSS/emoji. Pas d'ombres/flous CSS coûteux.
 - Fichiers :
   ```
@@ -106,9 +121,12 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
   game.js           logique du jeu, interface, choix et chargement de la vue
   view3d.js         vue 3D isométrique (Three.js)
   view2d.js         vue 2D de repli (Leaflet + Canvas 2D)
-  data/commune.json données géographiques allégées (source de vérité)
+  data/commune.json données géographiques allégées (source de vérité du jeu)
   data/commune.js   copie de commune.json pour l'ouverture en file:// (générée)
-  tools/            scripts Node (Overpass → commune.json, json → js)
+  data/jacmel3d.js  géographie détaillée pour la vue 3D (générée, ne pas éditer)
+  tools/            build_real_data.py (Overture + relief → jacmel3d.js et
+                    corrections de commune.json), build_data.mjs (json → js),
+                    fetch_osm.mjs (ancienne voie Overpass)
   lib/three/        Three.js r147 (repli local du CDN)
   lib/leaflet/      Leaflet embarqué (vue 2D)
   ```
@@ -117,7 +135,13 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
   lieux par leur `id`.
 - Après toute modification de `data/commune.json`, régénérer `data/commune.js` :
   `node tools/build_data.mjs`.
-- Sauvegarde dans `localStorage` (clé `jacmel_save_v1` ; vue préférée : `jacmel_vue`).
+- Régénérer les données réelles (Python 3 + `pyarrow shapely numpy pillow`, accès
+  anonyme au bucket public Overture sur S3 et aux tuiles Terrarium d'AWS Open Data) :
+  `python3 tools/build_real_data.py --cache <dossier hors du dépôt>` puis
+  `node tools/build_data.mjs`. Le script corrige aussi `commune.json` (contour réel,
+  côte, RN4, rivières, Marbial dans la 5e section) sans toucher aux `id` du jeu.
+- Sauvegarde dans `localStorage` (clé `jacmel_save_v1` ; vue préférée : `jacmel_vue` ;
+  qualité 3D : `jacmel_qualite`).
 - Coordonnées : `[lat, lng]`, arrondies à 5 décimales.
 
 ## 5. Conventions
