@@ -1,0 +1,203 @@
+{
+  "meta": {
+    "name": "Jacmel",
+    "department": "Sud-Est",
+    "country": "Haïti",
+    "source": "Reconstitution manuelle à partir de lieux réels (référentiel OpenStreetMap). L'API Overpass n'était pas accessible depuis l'environnement de génération.",
+    "regenerate": "node tools/fetch_osm.mjs  (interroge l'API Overpass et réécrit ce fichier)",
+    "generated": "2026-12-12",
+    "notes": [
+      "Les lieux nommés existent réellement ; leurs coordonnées sont précises à ~100–300 m près dans le centre-ville et plus approximatives dans les sections rurales (champ approx: true).",
+      "Les limites communales sont une enveloppe simplifiée, pas le tracé officiel du CNIGS.",
+      "Les tracés des ravines urbaines sont indicatifs."
+    ],
+    "center": [18.2352, -72.5362],
+    "zoom": 16,
+    "bounds": [[18.215, -72.625], [18.365, -72.48]]
+  },
+
+  "boundary": {
+    "name": "Commune de Jacmel (enveloppe simplifiée)",
+    "approx": true,
+    "coords": [
+      [18.2272, -72.5980], [18.2420, -72.6150], [18.2700, -72.6200], [18.3050, -72.6130],
+      [18.3400, -72.6000], [18.3600, -72.5700], [18.3550, -72.5300], [18.3300, -72.5050],
+      [18.2950, -72.4920], [18.2600, -72.4880], [18.2300, -72.4900], [18.2295, -72.5000],
+      [18.2330, -72.5110], [18.2345, -72.5200], [18.2338, -72.5262], [18.2322, -72.5310],
+      [18.2312, -72.5350], [18.2318, -72.5400], [18.2300, -72.5480], [18.2270, -72.5600],
+      [18.2265, -72.5800], [18.2272, -72.5980]
+    ]
+  },
+
+  "roads": [
+    {
+      "id": "rn4", "name": "Route Nationale 4 (vers Léogâne / Port-au-Prince)", "ref": "RN4", "type": "primary",
+      "coords": [
+        [18.3550, -72.5470], [18.3350, -72.5440], [18.3150, -72.5390], [18.2980, -72.5360],
+        [18.2820, -72.5330], [18.2680, -72.5310], [18.2560, -72.5300], [18.2470, -72.5300],
+        [18.2420, -72.5305], [18.2385, -72.5322], [18.2360, -72.5340]
+      ]
+    },
+    {
+      "id": "route_marigot", "name": "Route de Marigot (aéroport, Cyvadier)", "ref": "RD", "type": "secondary",
+      "coords": [
+        [18.2385, -72.5322], [18.2398, -72.5270], [18.2405, -72.5225], [18.2400, -72.5170],
+        [18.2380, -72.5100], [18.2345, -72.5030], [18.2318, -72.4960], [18.2305, -72.4900]
+      ]
+    },
+    {
+      "id": "route_bainet", "name": "Route de Cap-Rouge / Bainet", "ref": "RD", "type": "secondary",
+      "coords": [
+        [18.2348, -72.5372], [18.2362, -72.5420], [18.2385, -72.5490], [18.2420, -72.5570],
+        [18.2480, -72.5680], [18.2560, -72.5800], [18.2640, -72.5930], [18.2700, -72.6060]
+      ]
+    },
+    {
+      "id": "av_barranquilla", "name": "Avenue Barranquilla", "type": "urban",
+      "coords": [[18.2360, -72.5340], [18.2350, -72.5352], [18.2338, -72.5364], [18.2326, -72.5376]]
+    },
+    {
+      "id": "rue_commerce", "name": "Rue du Commerce", "type": "urban",
+      "coords": [[18.2322, -72.5330], [18.2326, -72.5352], [18.2330, -72.5375], [18.2334, -72.5398]]
+    },
+    {
+      "id": "bord_de_mer", "name": "Boulevard du bord de mer (Promenade)", "type": "urban",
+      "coords": [[18.2316, -72.5320], [18.2314, -72.5345], [18.2318, -72.5372], [18.2322, -72.5400], [18.2318, -72.5430]]
+    },
+    {
+      "id": "route_marbial", "name": "Route de Marbial", "type": "track", "approx": true,
+      "coords": [[18.2980, -72.5360], [18.3040, -72.5450], [18.3120, -72.5540], [18.3220, -72.5640], [18.3300, -72.5750]]
+    },
+    {
+      "id": "route_bassin_bleu", "name": "Chemin de Bassin Bleu", "type": "track", "approx": true,
+      "coords": [[18.2375, -72.5400], [18.2430, -72.5460], [18.2510, -72.5540], [18.2600, -72.5620], [18.2690, -72.5700]]
+    }
+  ],
+
+  "waterways": [
+    {
+      "id": "grande_riviere", "name": "Grande Rivière de Jacmel", "type": "river",
+      "coords": [
+        [18.3580, -72.5520], [18.3400, -72.5470], [18.3200, -72.5400], [18.3000, -72.5330],
+        [18.2820, -72.5285], [18.2650, -72.5262], [18.2500, -72.5248], [18.2420, -72.5245],
+        [18.2370, -72.5250], [18.2338, -72.5260]
+      ]
+    },
+    {
+      "id": "gosseline", "name": "Rivière La Gosseline", "type": "river", "approx": true,
+      "coords": [
+        [18.3420, -72.5950], [18.3330, -72.5800], [18.3230, -72.5650], [18.3120, -72.5520],
+        [18.3040, -72.5410], [18.3000, -72.5335]
+      ]
+    },
+    {
+      "id": "ravine_basville", "name": "Ravine urbaine de Bas-Ville (tracé indicatif)", "type": "ravine", "approx": true,
+      "coords": [[18.2440, -72.5390], [18.2405, -72.5378], [18.2375, -72.5368], [18.2348, -72.5360], [18.2325, -72.5352], [18.2315, -72.5348]]
+    },
+    {
+      "id": "ravine_ouest", "name": "Ravine de l'Ouest (tracé indicatif)", "type": "ravine", "approx": true,
+      "coords": [[18.2480, -72.5500], [18.2440, -72.5470], [18.2400, -72.5450], [18.2360, -72.5435], [18.2322, -72.5428]]
+    }
+  ],
+
+  "zones": [
+    {
+      "id": "zone_embouchure", "name": "Plaine basse de la Grande Rivière", "kind": "flood",
+      "desc": "Terres basses entre la ville et l'aéroport, à l'embouchure de la Grande Rivière de Jacmel. Jardins, habitations et extraction de sable.",
+      "coords": [[18.2330, -72.5290], [18.2400, -72.5285], [18.2500, -72.5275], [18.2560, -72.5260], [18.2560, -72.5225], [18.2480, -72.5215], [18.2390, -72.5210], [18.2335, -72.5230]]
+    },
+    {
+      "id": "zone_basville", "name": "Bas-Ville (front de mer)", "kind": "flood",
+      "desc": "Quartiers bas du centre historique, entre le marché et la mer : commerces, entrepôts, maisons anciennes à balcons de fer.",
+      "coords": [[18.2312, -72.5330], [18.2335, -72.5328], [18.2345, -72.5360], [18.2340, -72.5410], [18.2318, -72.5420], [18.2312, -72.5380]]
+    },
+    {
+      "id": "zone_mornes", "name": "Mornes de Marbial et La Gosseline", "kind": "rural", "approx": true,
+      "desc": "Sections rurales en amont : petite agriculture (haricots, maïs, bananes, café), pentes fortes, sols fragiles.",
+      "coords": [[18.3050, -72.5950], [18.3400, -72.6000], [18.3550, -72.5700], [18.3400, -72.5500], [18.3150, -72.5450], [18.3000, -72.5600]]
+    },
+    {
+      "id": "zone_centre_historique", "name": "Centre historique", "kind": "heritage",
+      "desc": "Maisons de négociants du XIXe siècle à colonnes et balcons de fer forgé, reconstruites après l'incendie de 1896. Inscrit sur la liste indicative de l'UNESCO.",
+      "coords": [[18.2325, -72.5335], [18.2365, -72.5335], [18.2372, -72.5375], [18.2350, -72.5395], [18.2328, -72.5395]]
+    }
+  ],
+
+  "pois": [
+    { "id": "mairie", "type": "townhall", "name": "Hôtel de ville de Jacmel", "lat": 18.23385, "lng": -72.53575,
+      "competence": "Commune", "desc": "Siège de l'administration communale : état civil, perception des taxes locales, voirie, marchés publics." },
+    { "id": "marche_fer", "type": "market", "name": "Marché en fer de Jacmel", "lat": 18.23470, "lng": -72.53490,
+      "competence": "Commune", "desc": "Halle métallique de la fin du XIXe siècle, cœur commercial de la ville. Endommagée par le séisme de 2010 puis restaurée." },
+    { "id": "cathedrale", "type": "church", "name": "Cathédrale Saint-Philippe-et-Saint-Jacques", "lat": 18.23525, "lng": -72.53560,
+      "competence": "Église catholique", "desc": "Cathédrale du diocèse de Jacmel, voisine du marché en fer et de la place." },
+    { "id": "place_toussaint", "type": "square", "name": "Place Toussaint-Louverture", "lat": 18.23430, "lng": -72.53620,
+      "competence": "Commune", "desc": "Place centrale ombragée, lieu de rencontre et de rassemblement pendant le carnaval." },
+    { "id": "port", "type": "port", "name": "Wharf / Port de Jacmel", "lat": 18.23170, "lng": -72.53470,
+      "competence": "APN (Autorité portuaire nationale)", "desc": "Port historique du café au XIXe siècle. Aujourd'hui cabotage, pêche et débarquement de marchandises." },
+    { "id": "promenade", "type": "tourism", "name": "Promenade du bord de mer", "lat": 18.23200, "lng": -72.53850,
+      "competence": "Commune", "desc": "Front de mer aménagé en promenade carrelée et mosaïques, très fréquenté le soir." },
+    { "id": "hopital", "type": "health", "name": "Hôpital Saint-Michel", "lat": 18.23850, "lng": -72.53720,
+      "competence": "MSPP", "desc": "Hôpital départemental du Sud-Est : urgences, maternité, chirurgie. Dessert toute la région." },
+    { "id": "dispensaire_montagne", "type": "health", "name": "Dispensaire de La Montagne", "lat": 18.26600, "lng": -72.56500, "approx": true,
+      "competence": "MSPP", "desc": "Centre de soins de base pour les habitants des hauteurs, accessible par un chemin de terre." },
+    { "id": "cs_marbial", "type": "health", "name": "Centre de santé de Marbial", "lat": 18.32850, "lng": -72.57300, "approx": true,
+      "competence": "MSPP", "desc": "Centre de santé rural de la section de Marbial : consultations, vaccination, suivi prénatal." },
+    { "id": "lycee_pinchinat", "type": "school", "name": "Lycée Pinchinat", "lat": 18.23680, "lng": -72.53450,
+      "competence": "MENFP", "desc": "Grand lycée public de Jacmel, fréquenté par des élèves de toute la commune." },
+    { "id": "upsej", "type": "school", "name": "Université publique du Sud-Est à Jacmel (UPSEJ)", "lat": 18.24000, "lng": -72.53300, "approx": true,
+      "competence": "Université d'État / MENFP", "desc": "Université publique régionale : sciences de l'éducation, gestion, agronomie, génie." },
+    { "id": "ecole_marbial", "type": "school", "name": "École nationale de Marbial", "lat": 18.33100, "lng": -72.57700, "approx": true,
+      "competence": "MENFP", "desc": "École fondamentale publique de la section de Marbial. Beaucoup d'enfants marchent plus d'une heure pour y venir." },
+    { "id": "cine_institute", "type": "culture", "name": "Ciné Institute", "lat": 18.23330, "lng": -72.53980, "approx": true,
+      "competence": "Association privée", "desc": "École de cinéma fondée à Jacmel en 2008, qui forme de jeunes vidéastes haïtiens." },
+    { "id": "fosaj", "type": "culture", "name": "FOSAJ – Fondation Sant d'Art de Jacmel", "lat": 18.23340, "lng": -72.53680, "approx": true,
+      "competence": "Association", "desc": "Centre d'art et galerie ; Jacmel est réputée pour ses peintres et ses masques de carnaval en papier mâché." },
+    { "id": "edh", "type": "energy", "name": "Centrale électrique EDH de Jacmel", "lat": 18.24320, "lng": -72.52980, "approx": true,
+      "competence": "EDH (Électricité d'Haïti)", "desc": "Centrale thermique alimentant le réseau de la ville, dépendante des livraisons de carburant." },
+    { "id": "dinepa", "type": "water", "name": "Réservoir et CTE DINEPA", "lat": 18.24100, "lng": -72.54100, "approx": true,
+      "competence": "DINEPA / CTE Jacmel", "desc": "Réservoir d'eau potable alimenté par des captages en amont ; distribue l'eau au réseau urbain." },
+    { "id": "gare_routiere", "type": "transport", "name": "Carrefour de l'entrée de ville (stationnement des tap-taps)", "lat": 18.24200, "lng": -72.53050,
+      "competence": "Commune / Police (circulation)", "desc": "Point d'arrivée des bus et tap-taps venant de Port-au-Prince et des communes voisines." },
+    { "id": "aeroport", "type": "airport", "name": "Aéroport de Jacmel", "lat": 18.24110, "lng": -72.51850,
+      "competence": "AAN (Autorité aéroportuaire nationale)", "desc": "Petit aéroport domestique (code JAK) avec une piste courte." },
+    { "id": "banque", "type": "bank", "name": "Agences bancaires du centre (BNC, Unibank…)", "lat": 18.23450, "lng": -72.53680, "approx": true,
+      "competence": "Secteur bancaire", "desc": "Agences des principales banques du pays et maisons de transfert d'argent." },
+    { "id": "bassin_bleu", "type": "tourism", "name": "Bassin Bleu", "lat": 18.26900, "lng": -72.57000, "approx": true,
+      "competence": "Commune / Ministère du Tourisme", "desc": "Succession de bassins naturels et de cascades turquoise dans les hauteurs de Jacmel." },
+    { "id": "cyvadier", "type": "tourism", "name": "Plage de Cyvadier", "lat": 18.23100, "lng": -72.49950, "approx": true,
+      "competence": "Commune", "desc": "Petite crique à l'est de la ville, appréciée des visiteurs." },
+    { "id": "marbial", "type": "village", "name": "Marbial (section communale)", "lat": 18.33000, "lng": -72.57500, "approx": true,
+      "competence": "CASEC / ASEC", "desc": "Section rurale de Jacmel, sur les hauteurs : agriculture paysanne et marchés ruraux." }
+  ],
+
+  "energy": {
+    "grid": [
+      { "id": "ligne_centre", "name": "Ligne EDH centrale → centre-ville", "coords": [[18.2432, -72.5298], [18.2410, -72.5320], [18.2380, -72.5345], [18.2350, -72.5360]] },
+      { "id": "ligne_ouest", "name": "Ligne EDH → quartiers ouest", "coords": [[18.2380, -72.5345], [18.2385, -72.5400], [18.2390, -72.5470]] },
+      { "id": "ligne_est", "name": "Ligne EDH → aéroport", "coords": [[18.2432, -72.5298], [18.2420, -72.5240], [18.2412, -72.5185]] }
+    ],
+    "coverage": [
+      { "id": "desserte_centre", "name": "Desserte EDH intermittente (centre-ville)", "center": [18.2360, -72.5360], "radius": 900 },
+      { "id": "desserte_est", "name": "Desserte EDH partielle (route de l'aéroport)", "center": [18.2405, -72.5230], "radius": 600 }
+    ],
+    "offgrid": [
+      { "id": "horsreseau_mornes", "name": "Hors réseau : sections rurales (lampes à kérosène, petits panneaux solaires)", "center": [18.3150, -72.5650], "radius": 3500 }
+    ]
+  },
+
+  "economy": {
+    "flows": [
+      { "id": "flux_rn4", "name": "Approvisionnement depuis Port-au-Prince (RN4)", "kind": "import", "path": "rn4" },
+      { "id": "flux_marbial", "name": "Produits agricoles de Marbial vers le marché", "kind": "agri", "coords": [[18.3300, -72.5750], [18.3220, -72.5640], [18.3120, -72.5540], [18.3040, -72.5450], [18.2980, -72.5360], [18.2820, -72.5330], [18.2680, -72.5310], [18.2560, -72.5300], [18.2470, -72.5300], [18.2420, -72.5305], [18.2385, -72.5322], [18.2360, -72.5340], [18.2347, -72.5349]] },
+      { "id": "flux_port", "name": "Débarquement au wharf vers le marché", "kind": "sea", "coords": [[18.2317, -72.5347], [18.2326, -72.5352], [18.2338, -72.5352], [18.2347, -72.5349]] },
+      { "id": "flux_tourisme", "name": "Visiteurs : aéroport → centre historique", "kind": "tourism", "coords": [[18.2411, -72.5185], [18.2400, -72.5170], [18.2405, -72.5225], [18.2398, -72.5270], [18.2385, -72.5322], [18.2360, -72.5340], [18.2343, -72.5362]] }
+    ],
+    "hubs": [
+      { "id": "hub_marche", "name": "Marché en fer", "center": [18.2347, -72.5349], "weight": 1.0 },
+      { "id": "hub_commerce", "name": "Rue du Commerce", "center": [18.2328, -72.5365], "weight": 0.7 },
+      { "id": "hub_port", "name": "Wharf", "center": [18.2317, -72.5347], "weight": 0.5 },
+      { "id": "hub_gare", "name": "Entrée de ville", "center": [18.2420, -72.5305], "weight": 0.5 },
+      { "id": "hub_marbial", "name": "Marché rural de Marbial", "center": [18.3300, -72.5750], "weight": 0.3 }
+    ]
+  }
+}

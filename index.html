@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jacmel : Bâtir ensemble — jeu de gestion communale</title>
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">
+      <strong>Jacmel</strong> <span>Bâtir ensemble</span>
+    </div>
+    <div class="top-stats">
+      <div class="stat"><span class="lbl">Date</span><span id="date">—</span></div>
+      <div class="stat"><span class="lbl">Trésor municipal</span><span id="treasury">—</span></div>
+      <div class="stat"><span class="lbl">Dette</span><span id="debt">—</span></div>
+      <div class="stat"><span class="lbl">Phase</span><span id="phase" class="phase">—</span></div>
+      <div class="stat"><span class="lbl">Jours d'enquête</span><span id="inquiries">—</span></div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-help" class="ghost" title="Aide">?</button>
+      <button id="btn-new" class="ghost" title="Recommencer une partie">Nouvelle partie</button>
+      <button id="btn-month" class="primary">Fin du mois ▸</button>
+    </div>
+  </header>
+
+  <main id="layout">
+    <aside id="sidebar">
+      <section class="card">
+        <h2>Tableau de bord du maire</h2>
+        <div id="meters"></div>
+      </section>
+
+      <section class="card">
+        <h2>Leviers de financement</h2>
+        <div class="lever">
+          <button id="lever-loan" class="lever-btn"><span class="ico">🏦</span><span><b>Prêt bancaire</b><small>Rapide, mais coûteux (≈18 %/an)</small></span></button>
+        </div>
+        <div class="lever">
+          <button id="lever-diaspora" class="lever-btn"><span class="ico">🌎</span><span><b>Appel transparent à la Diaspora</b><small>Fonds affectés à un chantier</small></span></button>
+        </div>
+        <div class="lever">
+          <button id="lever-konbit" class="lever-btn"><span class="ico">🤝</span><span><b>Konbit citoyen</b><small>Main-d'œuvre solidaire</small></span></button>
+        </div>
+        <div id="finance-status" class="muted small"></div>
+      </section>
+
+      <section class="card">
+        <h2>Calques de cartographie</h2>
+        <label class="layer-toggle eau"><input type="checkbox" data-layer="eau"> 💧 Eau &amp; risques d'inondation</label>
+        <label class="layer-toggle energie"><input type="checkbox" data-layer="energie"> ⚡ Énergie</label>
+        <label class="layer-toggle eco"><input type="checkbox" data-layer="eco"> 🧺 Flux économiques</label>
+        <label class="layer-toggle"><input type="checkbox" id="toggle-anim" checked> 🚐 Animer la circulation</label>
+        <div id="legend" class="legend small"></div>
+      </section>
+    </aside>
+
+    <div id="map-wrap">
+      <div id="map" aria-label="Carte de la commune de Jacmel"></div>
+      <div id="map-hint">Cliquez sur les lieux marqués <b>?</b> pour enquêter.</div>
+    </div>
+
+    <aside id="rightpanel">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="carnet">📓 Carnet <span id="badge-carnet" class="badge">0</span></button>
+        <button class="tab" data-tab="chantiers">🏗️ Chantiers</button>
+        <button class="tab" data-tab="journal">📰 Journal</button>
+      </nav>
+      <div id="tab-carnet" class="tab-body active"></div>
+      <div id="tab-chantiers" class="tab-body"></div>
+      <div id="tab-journal" class="tab-body"></div>
+    </aside>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Fermer">×</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="lib/leaflet/leaflet.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
