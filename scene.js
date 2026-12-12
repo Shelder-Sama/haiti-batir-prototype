@@ -12,39 +12,62 @@
 
   var W = 1344, H = 756;
   var SPRITES_URL = 'assets/scenes/sprites.webp';
-  // Atlas généré par tools/build_sprites.py : [x, y, largeur, hauteur]
-  var R = {
-    taptap_rouge: [0, 0, 225, 190], taptap_bus_turquoise: [227, 0, 225, 190],
-    taptap_vert: [454, 0, 227, 190], taptap_bus_bleu: [683, 0, 232, 190],
-    moto_rouge_g: [0, 192, 124, 150], moto_bleue_d: [126, 192, 124, 150],
-    moto_jaune_g: [252, 192, 124, 150], moto_verte_d: [378, 192, 124, 150],
-    madan_sara_1: [504, 192, 55, 150], madan_sara_2: [561, 192, 58, 150],
-    passant_1: [621, 192, 65, 150], passante_2: [688, 192, 68, 150]
-  };
-  // Type d'élément : hauteur relative à un piéton, sens d'origine du sprite
+  // Atlas des vues, généré par tools/build_sprites.py (ne pas éditer à la main).
+  // Pour chaque vue : r = [x, y, l, h] dans sprites.webp, k = type, dir = sens de marche à l'écran
+  // (g bas-gauche, d bas-droite, hg haut-gauche, hd haut-droite), rear = vue de dos, txt = porte
+  // des inscriptions (jamais retournée), m = mesurée en miroir. Contact au sol mesuré sur l'image,
+  // dans le repère « axe bas-gauche / haut-droite » : a = centre de l'emprise au sol, sl = pente de
+  // l'axe, L = empattement / hauteur, q = emprise, wh = contacts des roues, lp = phares ou feux.
+  // <atlas> (généré par tools/build_sprites.py)
+  var ATLAS = {"taptap_rouge":{"k":"taptap","dir":"g","rear":false,"txt":true,"m":false,"a":[0.416,0.776],"sl":0.457,"L":0.608,"q":[[0.263,1.035],[0.86,0.712],[0.568,0.517],[-0.029,0.841]],"wh":[[0.338,0.995],[0.804,0.742],[0.104,0.839],[0.57,0.587]],"lp":[[0.066,0.788],[0.22,0.867]],"r":[0,0,225,190]},
+    "taptap_bus_turquoise":{"k":"taptap","dir":"g","rear":false,"txt":true,"m":false,"a":[0.422,0.773],"sl":0.467,"L":0.61,"q":[[0.271,1.036],[0.865,0.706],[0.573,0.511],[-0.021,0.841]],"wh":[[0.345,0.995],[0.81,0.737],[0.111,0.839],[0.576,0.581]],"lp":[[0.073,0.787],[0.227,0.867]],"r":[227,0,226,190]},
+    "taptap_bus_bleu":{"k":"taptap","dir":"g","rear":false,"txt":true,"m":false,"a":[0.423,0.766],"sl":0.477,"L":0.624,"q":[[0.274,1.038],[0.862,0.694],[0.572,0.494],[-0.016,0.838]],"wh":[[0.348,0.995],[0.807,0.726],[0.116,0.835],[0.575,0.567]],"lp":[[0.078,0.783],[0.231,0.864]],"r":[455,0,233,190]},
+    "moto_rouge_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[690,0,124,150]},
+    "moto_bleue_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.384,0.867],"sl":0.407,"L":0.619,"q":[[-0.03,1.031],[0.857,0.732],[0.798,0.704],[-0.09,1.003]],"wh":[[0.081,0.993],[0.774,0.76]],"lp":[[0.043,0.498]],"r":[816,0,124,150]},
+    "moto_jaune_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.399,0.861],"sl":0.42,"L":0.636,"q":[[-0.025,1.033],[0.884,0.717],[0.822,0.689],[-0.086,1.004]],"wh":[[0.089,0.993],[0.798,0.747]],"lp":[[0.05,0.484]],"r":[0,192,124,150]},
+    "madan_sara_1":{"k":"pieton","dir":"g","rear":false,"txt":false,"m":false,"a":[0.463,0.955],"foot":0.63,"r":[126,192,54,150]},
+    "madan_sara_2":{"k":"pieton","dir":"g","rear":false,"txt":false,"m":false,"a":[0.409,0.955],"foot":0.632,"r":[182,192,57,150]},
+    "passant_1":{"k":"pieton","dir":"g","rear":false,"txt":false,"m":false,"a":[0.336,0.955],"foot":0.297,"r":[241,192,64,150]},
+    "passante_2":{"k":"pieton","dir":"g","rear":false,"txt":false,"m":false,"a":[0.311,0.955],"foot":0.227,"r":[307,192,66,150]},
+    "taptap_rouge_dos":{"k":"taptap","dir":"hd","rear":true,"txt":true,"m":false,"a":[0.511,0.699],"sl":0.478,"L":0.805,"q":[[0.36,1.05],[0.955,0.606],[0.661,0.348],[0.066,0.793]],"wh":[[0.434,0.995],[0.899,0.647],[0.199,0.789],[0.664,0.441]],"lp":[[0.161,0.721],[0.316,0.826]],"r":[375,192,297,190]},
+    "taptap_vert_g":{"k":"taptap","dir":"g","rear":false,"txt":true,"m":false,"a":[0.42,0.765],"sl":0.472,"L":0.629,"q":[[0.266,1.038],[0.873,0.694],[0.574,0.493],[-0.032,0.837]],"wh":[[0.342,0.995],[0.816,0.726],[0.103,0.834],[0.577,0.565]],"lp":[[0.064,0.781],[0.222,0.863]],"r":[674,192,228,190]},
+    "taptap_vert_d":{"k":"taptap","dir":"d","rear":false,"txt":true,"m":true,"a":[0.427,0.767],"sl":0.481,"L":0.619,"q":[[0.276,1.038],[0.872,0.694],[0.578,0.496],[-0.018,0.84]],"wh":[[0.351,0.995],[0.816,0.726],[0.116,0.836],[0.581,0.568]],"lp":[[0.077,0.784],[0.232,0.865]],"r":[0,384,228,190]},
+    "taptap_vert_hg":{"k":"taptap","dir":"hg","rear":true,"txt":true,"m":true,"a":[0.509,0.698],"sl":0.471,"L":0.815,"q":[[0.357,1.05],[0.956,0.606],[0.661,0.345],[0.061,0.79]],"wh":[[0.431,0.995],[0.9,0.647],[0.195,0.786],[0.664,0.439]],"lp":[[0.157,0.718],[0.312,0.824]],"r":[230,384,299,190]},
+    "taptap_vert_hd":{"k":"taptap","dir":"hd","rear":true,"txt":true,"m":false,"a":[0.509,0.698],"sl":0.471,"L":0.815,"q":[[0.357,1.05],[0.956,0.606],[0.661,0.345],[0.061,0.79]],"wh":[[0.431,0.995],[0.9,0.647],[0.195,0.786],[0.664,0.439]],"lp":[[0.157,0.718],[0.312,0.824]],"r":[531,384,299,190]},
+    "bus_turquoise_dos":{"k":"taptap","dir":"hd","rear":true,"txt":true,"m":false,"a":[0.508,0.726],"sl":0.476,"L":0.735,"q":[[0.358,1.045],[0.949,0.641],[0.658,0.406],[0.067,0.81]],"wh":[[0.432,0.995],[0.894,0.679],[0.199,0.807],[0.661,0.491]],"lp":[[0.161,0.745],[0.315,0.84]],"r":[0,576,273,190]},
+    "bus_bleu_hg":{"k":"taptap","dir":"hg","rear":true,"txt":true,"m":true,"a":[0.506,0.731],"sl":0.48,"L":0.718,"q":[[0.36,1.044],[0.937,0.647],[0.652,0.417],[0.075,0.815]],"wh":[[0.432,0.995],[0.883,0.684],[0.204,0.811],[0.655,0.5]],"lp":[[0.167,0.751],[0.317,0.844]],"r":[275,576,273,190]},
+    "bus_bleu_hd":{"k":"taptap","dir":"hd","rear":true,"txt":true,"m":false,"a":[0.504,0.726],"sl":0.476,"L":0.735,"q":[[0.355,1.045],[0.945,0.641],[0.654,0.406],[0.063,0.81]],"wh":[[0.429,0.995],[0.89,0.679],[0.195,0.807],[0.657,0.491]],"lp":[[0.158,0.745],[0.311,0.84]],"r":[550,576,273,190]},
+    "moto_charbon_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.392,0.864],"sl":0.414,"L":0.628,"q":[[-0.023,1.032],[0.868,0.725],[0.807,0.696],[-0.083,1.004]],"wh":[[0.088,0.993],[0.784,0.753]],"lp":[[0.05,0.491]],"r":[825,576,125,150]},
+    "moto_charbon_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.396,0.864],"sl":0.409,"L":0.634,"q":[[-0.025,1.032],[0.876,0.725],[0.816,0.696],[-0.085,1.003]],"wh":[[0.088,0.993],[0.792,0.753]],"lp":[[0.05,0.486]],"r":[0,768,125,150]},
+    "moto_charbon_hg":{"k":"moto","dir":"hg","rear":true,"txt":false,"m":true,"a":[0.474,0.843],"sl":0.438,"L":0.699,"q":[[0.056,1.038],[0.953,0.68],[0.892,0.648],[-0.005,1.007]],"wh":[[0.168,0.993],[0.869,0.713]],"lp":[[0.13,0.434]],"r":[127,768,137,150]},
+    "moto_charbon_hd":{"k":"moto","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.478,0.843],"sl":0.442,"L":0.692,"q":[[0.064,1.038],[0.952,0.68],[0.891,0.649],[0.004,1.007]],"wh":[[0.175,0.993],[0.869,0.713]],"lp":[[0.137,0.439]],"r":[266,768,137,150]},
+    "moto_bananes_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[405,768,124,150]},
+    "moto_bananes_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[531,768,124,150]},
+    "moto_bananes_hg":{"k":"moto","dir":"hg","rear":true,"txt":false,"m":true,"a":[0.493,0.847],"sl":0.432,"L":0.69,"q":[[0.085,1.037],[0.96,0.687],[0.9,0.656],[0.025,1.006]],"wh":[[0.194,0.993],[0.878,0.72]],"lp":[[0.157,0.441]],"r":[657,768,139,150]},
+    "moto_bananes_hd":{"k":"moto","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.493,0.847],"sl":0.432,"L":0.69,"q":[[0.085,1.037],[0.96,0.687],[0.9,0.656],[0.025,1.006]],"wh":[[0.194,0.993],[0.878,0.72]],"lp":[[0.157,0.441]],"r":[798,768,139,150]},
+    "moto_ecolier_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[0,920,124,150]},
+    "moto_ecolier_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[126,920,124,150]},
+    "moto_ecolier_hg":{"k":"moto","dir":"hg","rear":true,"txt":false,"m":true,"a":[0.488,0.843],"sl":0.433,"L":0.705,"q":[[0.075,1.038],[0.962,0.68],[0.901,0.648],[0.015,1.007]],"wh":[[0.186,0.993],[0.879,0.713]],"lp":[[0.148,0.43]],"r":[252,920,140,150]},
+    "moto_ecolier_hd":{"k":"moto","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.482,0.847],"sl":0.436,"L":0.684,"q":[[0.079,1.037],[0.944,0.687],[0.886,0.657],[0.02,1.006]],"wh":[[0.187,0.993],[0.863,0.72]],"lp":[[0.15,0.446]],"r":[394,920,139,150]},
+    "moto_verte_g":{"k":"moto","dir":"g","rear":false,"txt":false,"m":false,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[535,920,124,150]},
+    "moto_verte_d":{"k":"moto","dir":"d","rear":false,"txt":false,"m":true,"a":[0.395,0.864],"sl":0.414,"L":0.628,"q":[[-0.024,1.032],[0.875,0.725],[0.814,0.696],[-0.084,1.004]],"wh":[[0.089,0.993],[0.79,0.753]],"lp":[[0.051,0.491]],"r":[661,920,124,150]},
+    "madan_sara_dos":{"k":"pieton","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.35,0.955],"foot":0.545,"r":[787,920,55,150]},
+    "ane_g":{"k":"ane","dir":"g","rear":false,"txt":false,"m":false,"a":[0.366,0.955],"foot":0.597,"r":[844,920,176,150]},
+    "ane_hd":{"k":"ane","dir":"hd","rear":true,"txt":false,"m":false,"a":[0.414,0.955],"foot":0.814,"r":[0,1072,145,150]}};
+  // </atlas>
+  // Types : h = hauteur relative à un piéton, L = empattement de référence (taille constante
+  // d'une vue à l'autre), speed = vitesse (px/s au premier plan)
   var KIND = {
-    taptap: { h: 1.6, speed: [70, 95] },
-    moto: { h: 1.18, speed: [85, 120] },
-    pieton: { h: 1.0, speed: [20, 30] }
-  };
-  // Contact au sol, mesuré sur les sprites (fractions de largeur/hauteur), dans le repère
-  // « regarde vers le bas à gauche ». a = centre de l'emprise au sol (posé sur le trajet),
-  // slope = pente à l'écran de l'axe du véhicule, quad = emprise au sol, wheels = points
-  // de contact, lamps = phares, hgt = hauteur du corps (pour l'ombre portée).
-  var GROUND = {
-    taptap: { a: [0.41, 0.77], slope: 0.435, quad: [[0.32, 0.995], [0.80, 0.745], [0.50, 0.545], [0.02, 0.795]],
-      wheels: [[0.32, 0.99], [0.80, 0.74], [0.09, 0.835], [0.57, 0.585]], lamps: [[0.04, 0.78], [0.2, 0.86]], hgt: 0.5 },
-    moto: { a: [0.45, 0.875], slope: 0.47, quad: [[0.10, 1.0], [0.80, 0.765], [0.80, 0.715], [0.10, 0.95]],
-      wheels: [[0.13, 0.99], [0.76, 0.75]], lamps: [[0.1, 0.62]], hgt: 0.55 },
-    pieton: { a: [0.48, 0.955], wheels: [[0.28, 0.99], [0.74, 0.9]], hgt: 0.9 }
+    taptap: { h: 1.6, L: 0.61, speed: [70, 95] },
+    moto: { h: 1.18, L: 0.63, speed: [85, 120] },
+    pieton: { h: 1.0, speed: [20, 30] },
+    ane: { h: 1.0, speed: [13, 18] }
   };
   var SUNV = [0.62, 0.2];   // direction des ombres portées dans l'illustration (vers la droite)
-  var SP = {
-    taptap: ['taptap_rouge', 'taptap_bus_turquoise', 'taptap_vert', 'taptap_bus_bleu'],
-    motoG: ['moto_rouge_g', 'moto_jaune_g'],   // regardent à gauche
-    motoD: ['moto_bleue_d', 'moto_verte_d'],   // regardent à droite
-    pieton: ['madan_sara_1', 'madan_sara_2', 'passant_1', 'passante_2']
-  };
+  var BODY_H = { taptap: 0.5, moto: 0.55 };   // hauteur du corps (ombre portée), en hauteurs de sprite
+  // Les sens d et hg sont le miroir de g et hd
+  function mirrorDir(d) { return d === 'd' || d === 'hg'; }
+  function isWalker(k) { return k === 'pieton' || k === 'ane'; }
 
   // Hauteur d'un piéton (px) selon la profondeur (y) dans l'illustration
   function persH(y) { return Math.max(20, 0.112 * y); }
@@ -57,12 +80,18 @@
       title: 'Marché en fer',
       bg: 'assets/scenes/marche_fer.webp',
       credit: 'Illustration générée par IA, inspirée du marché en fer de Jacmel : ce n\'est pas une vue exacte.',
-      // Voies : dir 'g' = vers le bas à gauche, 'd' = vers le bas à droite
+      // Voies : axes des rues, dans le sens g (bas-gauche) ou d (bas-droite). rev = la même rue
+      // parcourue dans l'autre sens (vers le haut). off = décalage à droite du sens de marche
+      // (en hauteurs de piéton) : on roule à droite, les deux sens ne se chevauchent pas.
       lanes: [
-        { dir: 'g', veh: true, rate: 0.26, pts: [[1400, 278], [1240, 312], [1150, 352], [1085, 420], [960, 520], [850, 600], [700, 690], [620, 745], [570, 800]] },
-        { dir: 'd', veh: true, rate: 0.2, pts: [[-80, 296], [100, 318], [210, 345], [285, 405], [400, 495], [520, 580], [640, 665], [740, 735], [830, 800]] },
-        { dir: 'g', veh: false, rate: 0.4, pts: [[1370, 290], [1250, 308], [1150, 334], [1088, 374], [1012, 440], [928, 503], [845, 580], [782, 638], [692, 700], [640, 810]] },
-        { dir: 'd', veh: false, rate: 0.38, pts: [[-30, 312], [120, 327], [240, 352], [302, 432], [392, 494], [482, 546], [580, 598], [700, 640], [830, 690], [935, 810]] }
+        { id: 'rue_est', dir: 'g', veh: true, rate: 0.22, off: 0.22, pts: [[1400, 278], [1240, 312], [1150, 352], [1085, 420], [960, 520], [850, 600], [700, 690], [620, 745], [570, 800]] },
+        { id: 'rue_est', dir: 'g', rev: true, veh: true, rate: 0.15, off: 0.22, pts: [[1400, 278], [1240, 312], [1150, 352], [1085, 420], [960, 520], [850, 600], [700, 690], [620, 745], [570, 800]] },
+        { id: 'rue_ouest', dir: 'd', veh: true, rate: 0.17, off: 0.22, pts: [[-80, 296], [100, 318], [210, 345], [285, 405], [400, 495], [520, 580], [640, 665], [740, 735], [830, 800]] },
+        { id: 'rue_ouest', dir: 'd', rev: true, veh: true, rate: 0.12, off: 0.22, pts: [[-80, 296], [100, 318], [210, 345], [285, 405], [400, 495], [520, 580], [640, 665], [740, 735], [830, 800]] },
+        { dir: 'g', veh: false, rate: 0.36, off: 0.15, pts: [[1370, 290], [1250, 308], [1150, 334], [1088, 374], [1012, 440], [928, 503], [845, 580], [782, 638], [692, 700], [640, 810]] },
+        { dir: 'g', rev: true, veh: false, rate: 0.2, off: 0.15, pts: [[1370, 290], [1250, 308], [1150, 334], [1088, 374], [1012, 440], [928, 503], [845, 580], [782, 638], [692, 700], [640, 810]] },
+        { dir: 'd', veh: false, rate: 0.34, off: 0.15, pts: [[-30, 312], [120, 327], [240, 352], [302, 432], [392, 494], [482, 546], [580, 598], [700, 640], [830, 690], [935, 810]] },
+        { dir: 'd', rev: true, veh: false, rate: 0.2, off: 0.15, pts: [[-30, 312], [120, 327], [240, 352], [302, 432], [392, 494], [482, 546], [580, 598], [700, 640], [830, 690], [935, 810]] }
       ],
       // Bâtiments au premier plan, redessinés par-dessus les passants
       masks: [
@@ -163,13 +192,22 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
+  var REV = { g: 'hd', d: 'hg' };
   function prepLane(L) {
+    var src = L.rev ? L.pts.slice().reverse() : L.pts, dir = L.rev ? REV[L.dir] : L.dir, off = L.off || 0;
+    // décalage vers la droite du sens de marche (normale à droite : (-ty, tx), y vers le bas)
+    var pts = src.map(function (p, i) {
+      var a = src[Math.max(0, i - 1)], b = src[Math.min(src.length - 1, i + 1)];
+      var tx = b[0] - a[0], ty = b[1] - a[1], n = Math.sqrt(tx * tx + ty * ty) || 1, o = off * persH(p[1]);
+      return [p[0] - ty / n * o, p[1] + tx / n * o];
+    });
     var acc = [0];
-    for (var i = 1; i < L.pts.length; i++) {
-      var dx = L.pts[i][0] - L.pts[i - 1][0], dy = L.pts[i][1] - L.pts[i - 1][1];
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
       acc.push(acc[i - 1] + Math.sqrt(dx * dx + dy * dy));
     }
-    return { dir: L.dir, veh: L.veh, rate: L.rate, pts: L.pts, acc: acc, len: acc[acc.length - 1], timer: rnd(0, 3), cross: [] };
+    return { dir: dir, mir: mirrorDir(dir), rear: dir === 'hg' || dir === 'hd', veh: L.veh, rate: L.rate, pts: pts, acc: acc,
+      len: acc[acc.length - 1], timer: rnd(0, 3), cross: [] };
   }
   function posAt(L, s) {
     var a = L.acc, i = 1;
@@ -181,8 +219,10 @@
   // Pente de la route à l'écran (dy / |dx|) autour de s, lissée sur ±25 px
   function slopeAt(L, s) {
     var p = posAt(L, Math.max(0, s - 25)), q = posAt(L, Math.min(L.len, s + 25));
-    var dx = Math.abs(q[0] - p[0]), dy = q[1] - p[1];
-    return Math.max(-0.2, Math.min(1.1, dy / Math.max(dx, 1)));
+    var dx = q[0] - p[0], dy = q[1] - p[1];
+    if (Math.abs(dx) < 1) dx = dx < 0 ? -1 : 1;
+    var sl = L.mir ? dy / dx : -dy / dx;
+    return Math.max(-0.2, Math.min(1.1, sl));
   }
   // Croisements entre voies de véhicules (pour céder le passage)
   function findCrossings() {
@@ -215,17 +255,26 @@
     return shadeMap[gy * 112 + gx] / 255;
   }
 
+  // Vues utilisables pour une voie : même face (avant / dos) ; une vue à inscriptions
+  // seulement dans son propre sens (pas de texte en miroir)
+  function viewsFor(kind, L) {
+    return Object.keys(ATLAS).filter(function (n) {
+      var v = ATLAS[n];
+      return v.k === kind && v.rear === L.rear && (!v.txt || v.dir === L.dir);
+    });
+  }
   function spawn(L, s) {
-    var kind, name;
-    if (L.veh) {
-      if (L.dir === 'g' && Math.random() < 0.45) { kind = 'taptap'; name = pick(SP.taptap); }
-      else { kind = 'moto'; name = pick(Math.random() < 0.5 ? SP.motoG : SP.motoD); }
-    } else { kind = 'pieton'; name = pick(SP.pieton); }
-    var K = KIND[kind], s0 = s || 0;
+    var kind, r = Math.random();
+    if (L.veh) kind = r < (L.rear ? 0.4 : 0.45) ? 'taptap' : 'moto';
+    else kind = r < 0.08 ? 'ane' : 'pieton';
+    var names = viewsFor(kind, L);
+    if (!names.length) { kind = L.veh ? 'moto' : 'pieton'; names = viewsFor(kind, L); }
+    if (!names.length) return;
+    var name = pick(names), K = KIND[kind], s0 = s || 0;
     var v0 = rnd(K.speed[0], K.speed[1]) * (kind === 'pieton' && rain > 0.5 ? 1.5 : 1);
     var p0 = posAt(L, s0);
-    agents.push({ lane: L, s: s0, kind: kind, name: name, native: /_d$/.test(name) ? 'd' : 'g', v0: v0, v: v0 * 0.8,
-      side: kind === 'pieton' ? rnd(-10, 10) : 0, ph: rnd(0, 6.28), sl: slopeAt(L, s0), sh: shadeAt(p0[0], p0[1]), dust: 0 });
+    agents.push({ lane: L, s: s0, kind: kind, name: name, G: ATLAS[name], v0: v0, v: v0 * 0.8, wait: 0, force: 0,
+      side: isWalker(kind) ? rnd(-8, 8) : 0, ph: rnd(0, 6.28), sl: slopeAt(L, s0), sh: shadeAt(p0[0], p0[1]), dust: 0 });
   }
 
   function density(veh) {
@@ -278,23 +327,28 @@
           var gap = ahead.s - a.s - ph * (ahead.kind === 'taptap' ? 2.2 : 1.4) - len * 0.5;
           if (gap < len) target = Math.min(target, Math.max(0, ahead.v * (gap / len)));
         }
-        var y = mustYield(a, len);
+        var y = a.force > 0 ? -1 : mustYield(a, len);
         if (y >= 0) target = Math.min(target, y * 1.5);
+        // sécurité : après 5 s d'attente, il passe (évite tout blocage à plusieurs)
+        a.wait = target < 2 ? a.wait + dt : 0;
+        if (a.wait > 5) { a.force = 2.5; a.wait = 0; }
+        if (a.force > 0) a.force -= dt;
       }
       var acc = target > a.v ? 1.2 : 4;                         // freine plus vite qu'il n'accélère
       a.v += (target - a.v) * Math.min(1, dt * acc);
       a.s += a.v * dt;
-      a.ph += dt * (a.kind === 'pieton' ? a.v * 0.22 : a.v * 0.08);
+      a.ph += dt * (isWalker(a.kind) ? a.v * 0.22 : a.v * 0.08);
       a.sl += (slopeAt(a.lane, a.s) - a.sl) * Math.min(1, dt * 3);
       a.sh += (shadeAt(p[0], p[1]) - a.sh) * Math.min(1, dt * 6);
       // poussière soulevée par les roues arrière (sol sec seulement)
-      if (a.kind !== 'pieton' && rain < 0.3 && a.v > 8) {
+      if (!isWalker(a.kind) && rain < 0.3 && a.v > 8) {
         a.dust += dt * a.v * (a.kind === 'taptap' ? 0.09 : 0.05);
         while (a.dust > 1) {
           a.dust -= 1;
-          var G = GROUND[a.kind], hh = ph * KIND[a.kind].h, rw = hh * (spr ? R[a.name][2] / R[a.name][3] : 1);
-          var w0 = local(a, G.wheels[1][0], G.wheels[1][1], rw, hh, p);
-          dust.push({ x: w0[0] + rnd(-3, 3), y: w0[1] - 2, vx: (a.lane.dir === 'g' ? 1 : -1) * rnd(4, 12), vy: rnd(-6, -2), r: ph * 0.05, g: ph * 0.22, t: 0, life: rnd(0.9, 1.5) });
+          var gm = geom(a), G = a.G, rw = G.wh[G.rear ? 0 : 1];   // roue arrière
+          var w0 = local(a, rw[0], rw[1], gm.w, gm.h, gm.p);
+          var q = posAt(a.lane, a.s + 10), back = q[0] > p[0] ? -1 : 1;
+          dust.push({ x: w0[0] + rnd(-3, 3), y: w0[1] - 2, vx: back * rnd(4, 12), vy: rnd(-6, -2), r: ph * 0.05, g: ph * 0.22, t: 0, life: rnd(0.9, 1.5) });
         }
       }
     });
@@ -320,13 +374,16 @@
   // Le sprite est dessiné dans le repère « regarde à gauche » (miroir si la voie va à droite),
   // puis cisaillé verticalement pour que son axe suive la pente de la route : les verticales
   // restent verticales et les roues restent sur la chaussée.
-  function shearOf(a) { return a.kind === 'pieton' ? 0 : Math.max(-0.5, Math.min(0.35, GROUND[a.kind].slope - a.sl)); }
+  function shearOf(a) { return isWalker(a.kind) ? 0 : Math.max(-0.5, Math.min(0.35, a.G.sl - a.sl)); }
   function local(a, nx, ny, w, h, p) {
-    var G = GROUND[a.kind], u = (nx - G.a[0]) * w, v = (ny - G.a[1]) * h + shearOf(a) * u;
-    return [p[0] + a.side + (a.lane.dir === 'd' ? -u : u), p[1] + v];
+    var G = a.G, u = (nx - G.a[0]) * w, v = (ny - G.a[1]) * h + shearOf(a) * u;
+    return [p[0] + a.side + (a.lane.mir ? -u : u), p[1] + v];
   }
+  // Taille : hauteur selon la profondeur ; pour les véhicules, corrigée par l'empattement mesuré
+  // pour qu'une même voiture garde sa taille de face comme de dos
   function geom(a) {
-    var p = posAt(a.lane, a.s), r = R[a.name], h = persH(p[1]) * KIND[a.kind].h;
+    var p = posAt(a.lane, a.s), r = a.G.r, K = KIND[a.kind], h = persH(p[1]) * K.h;
+    if (K.L && a.G.L) h *= Math.sqrt(K.L / a.G.L);
     return { p: p, r: r, h: h, w: h * r[2] / r[3] };
   }
 
@@ -344,15 +401,15 @@
   function shadowStrength() { return (1 - night * 0.75) * (1 - rain * 0.55); }
 
   function drawGroundShadow(a) {
-    var g = geom(a), G = GROUND[a.kind], st = shadowStrength(), sh = a.sh;
+    var g = geom(a), G = a.G, st = shadowStrength(), sh = a.sh;
     var cast = st * (1 - sh * 1.2);                     // à l'ombre d'un bâtiment : pas d'ombre portée
     cx.save();
     cx.fillStyle = '#21180e';
-    if (G.quad) {
-      var q = G.quad.map(function (c) { return local(a, c[0], c[1], g.w, g.h, g.p); });
+    if (G.q) {
+      var q = G.q.map(function (c) { return local(a, c[0], c[1], g.w, g.h, g.p); });
       // ombre portée : union de l'emprise translatée vers le soleil
       if (cast > 0.02) {
-        var L = G.hgt * g.h, sx = SUNV[0] * L, sy = SUNV[1] * L;
+        var L = BODY_H[a.kind] * g.h, sx = SUNV[0] * L, sy = SUNV[1] * L;
         cx.globalAlpha = 0.26 * cast;
         var hp = hull(q.concat(q.map(function (c) { return [c[0] + sx, c[1] + sy]; })));
         cx.beginPath();
@@ -368,26 +425,30 @@
         cx.closePath(); cx.fill();
       });
     } else if (cast > 0.02) {
-      // piéton : ombre portée allongée vers le soleil
-      var f0 = local(a, G.a[0], G.a[1], g.w, g.h, g.p), Lp = G.hgt * g.h * 0.45;
+      // piéton, âne : ombre portée allongée vers le soleil
+      var f0 = local(a, G.a[0], G.a[1], g.w, g.h, g.p), Lp = 0.4 * g.h, fw = Math.max(0.25, G.foot || 0.4) * g.w;
       cx.globalAlpha = 0.22 * cast;
       cx.beginPath();
-      cx.ellipse(f0[0] + SUNV[0] * Lp * 0.5, f0[1] + SUNV[1] * Lp * 0.5, Lp * 0.55, g.w * 0.16, Math.atan2(SUNV[1], SUNV[0]), 0, Math.PI * 2);
+      cx.ellipse(f0[0] + SUNV[0] * Lp * 0.5, f0[1] + SUNV[1] * Lp * 0.5, Lp * 0.55 + fw * 0.3, fw * 0.3, Math.atan2(SUNV[1], SUNV[0]), 0, Math.PI * 2);
       cx.fill();
     }
-    // contact des roues / des pieds : petites taches sombres et nettes
+    // contact des roues / des pieds : taches sombres et nettes
     cx.globalAlpha = 0.5 * Math.max(0.45, st);
-    G.wheels.forEach(function (c) {
-      var wp = local(a, c[0], c[1], g.w, g.h, g.p), rr = g.h * (a.kind === 'pieton' ? 0.05 : 0.045);
+    if (G.wh) G.wh.forEach(function (c) {
+      var wp = local(a, c[0], c[1], g.w, g.h, g.p), rr = g.h * 0.045;
       cx.beginPath(); cx.ellipse(wp[0], wp[1] - rr * 0.1, rr * 1.3, rr * 0.45, 0, 0, Math.PI * 2); cx.fill();
     });
+    else {
+      var fp = local(a, G.a[0], G.a[1], g.w, g.h, g.p), fw2 = Math.max(0.25, G.foot || 0.4) * g.w * 0.55;
+      cx.beginPath(); cx.ellipse(fp[0], fp[1] + g.h * 0.01, fw2, g.h * 0.025, 0, 0, Math.PI * 2); cx.fill();
+    }
     cx.restore();
   }
 
   var tmp = null, tcx = null;
   function drawSprite(a) {
-    var g = geom(a), G = GROUND[a.kind], r = g.r, w = g.w, h = g.h, x = g.p[0] + a.side, y = g.p[1];
-    var walk = a.kind === 'pieton';
+    var g = geom(a), G = a.G, r = g.r, w = g.w, h = g.h, x = g.p[0] + a.side, y = g.p[1];
+    var walk = isWalker(a.kind);
     var bob = walk ? -Math.abs(Math.sin(a.ph)) * h * 0.03 : Math.sin(a.ph * 2.3) * h * 0.004;
     // sprite pré-assombri s'il passe dans l'ombre d'un bâtiment
     var src = spr, sx = r[0], sy = r[1], sw = r[2], shh = r[3];
@@ -404,34 +465,46 @@
     }
     cx.save();
     cx.translate(x, y + bob);
-    if (a.lane.dir === 'd') cx.scale(-1, 1);              // repère « regarde à gauche »
+    if (a.lane.mir) cx.scale(-1, 1);                      // repère « axe bas-gauche / haut-droite »
     var c = shearOf(a);
     if (c) cx.transform(1, c, 0, 1, 0, 0);
     if (walk) cx.rotate(Math.sin(a.ph) * 0.03);
-    if (a.native === 'd') { cx.scale(-1, 1); cx.drawImage(src, sx, sy, sw, shh, -(1 - G.a[0]) * w, -G.a[1] * h, w, h); }
+    if (G.m) { cx.scale(-1, 1); cx.drawImage(src, sx, sy, sw, shh, -(1 - G.a[0]) * w, -G.a[1] * h, w, h); }
     else cx.drawImage(src, sx, sy, sw, shh, -G.a[0] * w, -G.a[1] * h, w, h);
     cx.restore();
   }
 
   // Phares la nuit (dessinés après l'assombrissement, sinon ils deviennent bleus)
+  // Point caché derrière un bâtiment du premier plan ?
+  function hidden(x, y) {
+    return cfg.masks.some(function (m) {
+      var inside = false;
+      for (var i = 0, j = m.length - 1; i < m.length; j = i++) {
+        if ((m[i][1] > y) !== (m[j][1] > y) && x < (m[j][0] - m[i][0]) * (y - m[i][1]) / (m[j][1] - m[i][1]) + m[i][0]) inside = !inside;
+      }
+      return inside;
+    });
+  }
   function drawHeadlights(a) {
-    var g = geom(a), G = GROUND[a.kind], w = g.w, h = g.h;
-    if (night <= 0.35 || !G.lamps) return;
-
-      cx.save(); cx.globalCompositeOperation = 'lighter';
-      G.lamps.forEach(function (l) {
-        var f = local(a, l[0], l[1], w, h, g.p), rr = h * 0.35;
-        var gl = cx.createRadialGradient(f[0], f[1], 0, f[0], f[1], rr);
-        gl.addColorStop(0, 'rgba(255,244,210,' + (0.5 * night) + ')'); gl.addColorStop(1, 'rgba(255,244,210,0)');
-        cx.fillStyle = gl; cx.fillRect(f[0] - rr, f[1] - rr, rr * 2, rr * 2);
-      });
-      var dir = a.lane.dir === 'g' ? -1 : 1, fr = local(a, G.quad[0][0] - 0.25, G.quad[0][1] + 0.1, w, h, g.p);
-      var pool = [fr[0] + dir * h * 0.2, fr[1] + h * 0.1 + h * a.sl * 0.2], pr = h * 0.75;
-      var gp = cx.createRadialGradient(pool[0], pool[1], 0, pool[0], pool[1], pr);
-      gp.addColorStop(0, 'rgba(255,230,180,' + (0.28 * night) + ')'); gp.addColorStop(1, 'rgba(255,230,180,0)');
+    var g = geom(a), G = a.G, w = g.w, h = g.h;
+    if (night <= 0.35 || !G.lp || hidden(g.p[0], g.p[1])) return;
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    var col = G.rear ? '255,60,40' : '255,244,210', rr = h * (G.rear ? 0.16 : 0.35), al = (G.rear ? 0.6 : 0.5) * night;
+    G.lp.forEach(function (l) {
+      var f = local(a, l[0], l[1], w, h, g.p);
+      var gl = cx.createRadialGradient(f[0], f[1], 0, f[0], f[1], rr);
+      gl.addColorStop(0, 'rgba(' + col + ',' + al + ')'); gl.addColorStop(1, 'rgba(' + col + ',0)');
+      cx.fillStyle = gl; cx.fillRect(f[0] - rr, f[1] - rr, rr * 2, rr * 2);
+    });
+    if (!G.rear) {
+      // flaque de lumière sur la route, devant le véhicule
+      var p0 = posAt(a.lane, a.s), p1 = posAt(a.lane, a.s + h * 0.9), pr = h * 0.75;
+      var gp = cx.createRadialGradient(p1[0], p1[1], 0, p1[0], p1[1], pr);
+      gp.addColorStop(0, 'rgba(255,230,180,' + (0.2 * night) + ')'); gp.addColorStop(1, 'rgba(255,230,180,0)');
       cx.fillStyle = gp;
-      cx.beginPath(); cx.ellipse(pool[0], pool[1], pr, pr * 0.45, Math.atan2(a.sl, dir) , 0, Math.PI * 2); cx.fill();
-      cx.restore();
+      cx.beginPath(); cx.ellipse(p1[0], p1[1], pr, pr * 0.45, Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), 0, Math.PI * 2); cx.fill();
+    }
+    cx.restore();
   }
 
   function drawDust() {
@@ -672,7 +745,7 @@
   }
 
   function drawPortrait() {
-    var c = el.querySelector('.sc-portrait'), g = c.getContext('2d'), r = R[cfg.portrait];
+    var c = el.querySelector('.sc-portrait'), g = c.getContext('2d'), r = ATLAS[cfg.portrait].r;
     g.clearRect(0, 0, c.width, c.height);
     // tête et buste : moitié haute du sprite
     var sh = r[3] * 0.5, sw = sh * c.width / c.height;

@@ -119,9 +119,11 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
   avec des personnages cliquables dont le dialogue déclenche l'enquête du jeu (`api.investigate`).
   Aucune logique de jeu dans `scene.js`. Images dans `assets/scenes/` : un fond WebP par scène
   (1344 × 756) et un atlas `sprites.webp` produit par `tools/build_sprites.py` (détourage du fond
-  vert, étalonnage des couleurs). Ancrage au sol : chaque type de sprite a son emprise, ses points
-  de contact et la pente de son axe (`GROUND` dans `scene.js`, mesurés sur les sprites) ; le sprite
-  est cisaillé pour suivre la pente de la route, avec ombre de contact, ombre portée vers la droite
+  vert ou magenta, étalonnage des couleurs). Planches 2 × 2 « 4 vues » (avant bas-gauche, avant
+  bas-droite, dos haut-gauche, dos haut-droite) déclarées dans `SHEETS` ; le script **mesure** sur
+  chaque vue l'emprise au sol, les contacts des roues, la pente de l'axe et les phares, et réécrit le
+  bloc `// <atlas>` de `scene.js` (ne pas l'éditer à la main). Circulation à double sens, à droite ;
+  une vue portant des inscriptions n'est jamais retournée en miroir. Le sprite est cisaillé pour suivre la pente de la route, avec ombre de contact, ombre portée vers la droite
   (sens des ombres de l'illustration) et assombrissement dans l'ombre des bâtiments (carte
   `shade` produite par `tools/build_shade_map.py`). Toujours afficher la mention « illustration générée par IA, pas une vue exacte » et relire
   chaque image : pas de clichés, pas de misérabilisme, pas de visage de personne réelle.
