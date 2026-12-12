@@ -1,7 +1,7 @@
 # Jacmel : Bâtir ensemble
 
 Jeu éducatif de gestion territoriale, ultra-léger (HTML + CSS + JavaScript vanilla).
-Vue 3D isométrique stylisée avec Three.js, et carte 2D Leaflet en repli pour les machines sans WebGL.
+Vue 3D isométrique de la **vraie Jacmel** (relief, bâtiments, routes et rivières réels) avec Three.js, et carte 2D Leaflet en repli pour les machines sans WebGL.
 Vous incarnez le maire de la commune de **Jacmel** (Sud-Est, Haïti).
 
 ## Lancer le jeu
@@ -10,11 +10,12 @@ Vous incarnez le maire de la commune de **Jacmel** (Sud-Est, Haïti).
 python3 -m http.server 8000
 ```
 
-puis ouvrez http://localhost:8000. On peut aussi ouvrir `index.html` directement (les données sont alors lues depuis `data/commune.js`).
+puis ouvrez http://localhost:8000. On peut aussi ouvrir `index.html` directement (les données sont alors lues depuis `data/commune.js` et `data/jacmel3d.js`).
 Three.js est chargé depuis le CDN jsDelivr, ou depuis `lib/three/` si le CDN est injoignable : le jeu fonctionne hors ligne.
 
 **Vue 3D** : glisser pour déplacer, clic droit pour pivoter, molette pour zoomer (au doigt : 1 doigt déplace, 2 doigts pivotent et zooment).
 Le bouton 🎯 recentre sur le centre historique ; « Vue 2D » bascule vers la carte Leaflet (plus légère), dont le fond OpenStreetMap demande une connexion.
+Le bouton « Qualité haute / légère » allège la végétation pour les petits PC. Dézoomez pour voir toute la commune et ses 11 sections communales.
 
 ## Comment jouer
 
@@ -30,12 +31,18 @@ Les chantiers terminés se voient dans la scène : lampadaires solaires, panneau
 
 ## Données
 
-`data/commune.json` contient les données géographiques allégées. L'API Overpass étant inaccessible lors de la génération,
-le fichier a été reconstitué à partir des lieux réels (positions approximatives signalées par `approx: true`).
-Pour le régénérer depuis OpenStreetMap :
+- `data/jacmel3d.js` (vue 3D, ~2,1 Mo) : relief réel (tuiles d'altitude Terrarium, SRTM et bathymétrie, AWS Open Data),
+  occupation du sol (ESA WorldCover), 14 500 emprises de bâtiments en ville et 77 600 maisons dans les sections rurales,
+  routes, rivières, côte, piste de l'aéroport et wharfs (© contributeurs OpenStreetMap, ODbL ; Microsoft et Google
+  pour une partie des bâtiments ; le tout via Overture Maps). **Les hauteurs des bâtiments sont estimées.**
+- `data/commune.json` (logique du jeu, vue 2D) : lieux, zones, réseau électrique, flux économiques. Le contour de la commune,
+  la côte, la RN4, la Grande Rivière, la Gosseline et la section de Marbial y sont réels ; les lieux marqués `approx: true`
+  et les zones de jeu (zones inondables, centre historique) sont approximatifs.
+
+Régénération (Python 3 avec `pyarrow shapely numpy pillow`) :
 
 ```bash
-node tools/fetch_osm.mjs
+python3 tools/build_real_data.py --cache ../cache-jacmel
 ```
 
 ```bash

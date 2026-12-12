@@ -205,6 +205,20 @@ button.ghost:hover { background: rgba(255,255,255,.12); }
 }
 #markers3d .m3:hover .lbl3 { display: block; }
 #markers3d.night .m3 .poi { background: #20303a; }
+#markers3d .m3 .poi { width: 24px; height: 24px; font-size: 13px; }
+#markers3d .m3 .poi .st { top: -5px; right: -6px; min-width: 14px; height: 14px; font-size: 10px; line-height: 14px; }
+#markers3d.far .m3 .poi { width: 18px; height: 18px; font-size: 10px; border-width: 1.5px; }
+#markers3d.far .m3 .poi .st { transform: scale(.8); }
+#labels3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 550; }
+#labels3d .sec3 {
+  position: absolute; left: 0; top: 0; white-space: nowrap; margin-left: -60px; width: 120px; text-align: center;
+  font: 600 11px/1.2 Georgia, serif; color: #fffbe8; letter-spacing: .04em; text-shadow: 0 1px 2px rgba(0,0,0,.7);
+}
+#attrib3d {
+  position: absolute; right: 6px; bottom: 4px; z-index: 700; font-size: 10px; color: #3c4a52;
+  background: rgba(255,253,248,.75); padding: 1px 5px; border-radius: 3px; max-width: 60%;
+}
+#attrib3d a { color: inherit; }
 #map-tools { position: absolute; top: 10px; right: 10px; z-index: 700; display: flex; gap: 6px; }
 .map-btn { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 13px; color: var(--ink); }
 .map-btn:hover { border-color: var(--blue); }

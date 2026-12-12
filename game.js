@@ -394,6 +394,7 @@
     }
     if (wantedView() === '2d' || !webglAvailable()) return load2D();
     return loadThree()
+      .then(function () { return window.JACMEL_3D ? null : loadScript('data/jacmel3d.js', 30000); })
       .then(function () { return loadScript('view3d.js'); })
       .then(function () { return window.JacmelView3D; })
       .catch(function (e) {
