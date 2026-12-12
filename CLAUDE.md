@@ -150,8 +150,12 @@ Cible : PC de **4 Go de RAM**, navigateur ordinaire, connexion faible.
   lib/leaflet/      Leaflet embarqué (vue 2D)
   ```
 - `data/commune.json` reste **purement géographique et descriptif**. Le contenu
-  de jeu (problèmes cachés, chantiers, événements) est dans `game.js`, relié aux
-  lieux par leur `id`.
+  de jeu (problèmes cachés, chantiers, événements, voix des citoyens `DEMANDS` /
+  `PRAISE` / `MOOD` / `REACT`, dilemmes `DILEMMAS`, causes systémiques `WHY` et faits
+  réels `REAL_FACTS` du bilan) est dans `game.js`, relié aux lieux par leur `id`.
+  Un dilemme offre 2 à 3 options sans bonne réponse unique, avec effets immédiats
+  et différés (`later`) ; les paroles d'habitants sont génériques (jamais une
+  personne réelle), le créole est toujours accompagné d'une traduction.
 - Après toute modification de `data/commune.json`, régénérer `data/commune.js` :
   `node tools/build_data.mjs`.
 - Régénérer les données réelles (Python 3 + `pyarrow shapely numpy pillow`, accès

@@ -27,6 +27,12 @@ ne sont pas des vues exactes de Jacmel.
 2. **Agir** : après 3 découvertes, lancez des chantiers depuis l'onglet **Chantiers**.
 3. **Financer** : prêt bancaire (aval de la tutelle, ≈18 %/an), appel transparent à la diaspora (fonds affectés), konbit citoyen (−40 % de coût sur les chantiers à forte main-d'œuvre).
 4. **Fin du mois** : recettes (FGDCT, CFPB, patente, marché), salaires, entretien, événements (saison cyclonique, carnaval, pénuries…).
+5. **Écouter et trancher** : les habitants réagissent à vos décisions et chaque mois (onglet **💬 Voix** ; leurs plaintes
+   signalent aussi des problèmes pas encore découverts). La plupart des mois, une **décision difficile** vous attend
+   (arriérés de salaires, école du MENFP sur un terrain communal, ouragan, marchandes sur la chaussée, extraction de sable…) :
+   pas de bonne réponse unique, et certaines conséquences arrivent des mois plus tard.
+6. **Bilan de fin de mandat** : ce qui a été fait, ce qu'en disent les habitants, vos grandes décisions, ce qui reste
+   à faire et pourquoi (moyens, compétences de l'État), et des faits réels sur les communes haïtiennes.
 
 Calques : 💧 Eau & risques d'inondation (zones inondables en surbrillance), ⚡ Énergie (vue de nuit : quartiers desservis, délestages,
 sections rurales au kérosène), 🧺 Flux économiques (pôles lumineux, marchandises des mornes et de la RN4 vers le marché). Mandat de 24 mois.

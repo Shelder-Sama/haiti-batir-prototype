@@ -234,6 +234,402 @@
   };
 
   // =====================================================================
+  // 1 bis. VOIX DES CITOYENS ET DILEMMES
+  // Paroles d'habitants (génériques, aucune personne réelle). Créole avec
+  // traduction "fr". Ton : critique, éloge ou demande — jamais moqueur.
+  // =====================================================================
+
+  // Demande d'habitants tant qu'un problème n'est pas réglé (même caché : c'est un indice).
+  var DEMANDS = {
+    p_marche: { who: 'une marchande du Marché de fer', t: 'Lè lapli tonbe, nou vann pye nan labou.', fr: 'Quand il pleut, on vend les pieds dans la boue.' },
+    p_embouchure: { who: 'un agriculteur de la plaine', t: 'Les berges reculent chaque année. À la prochaine crue, mon jardin partira avec la rivière.' },
+    p_basville: { who: 'un habitant de Bas-Ville', t: 'La ravine est pleine de fatras. À la prochaine averse, l’eau entrera encore chez nous.' },
+    p_mornes: { who: 'un membre du CASEC', t: 'Sans arbres, les mornes descendent dans la rivière. Il faut aider les planteurs, pas seulement leur interdire de couper.' },
+    p_hopital: { who: 'une sage-femme de l’hôpital', t: 'On accouche encore à la lumière du téléphone quand le générateur s’arrête.' },
+    p_edh: { who: 'un commerçant du centre', t: 'Le soir, les rues sont noires. Les clients rentrent tôt, alors on ferme tôt.' },
+    p_dinepa: { who: 'un père de famille', t: 'On achète l’eau du camion alors que les tuyaux fuient dans la rue.' },
+    p_lycee: { who: 'une élève du lycée', t: 'Pa gen twalèt, nou oblije tounen lakay.', fr: 'Il n’y a pas de toilettes, on est obligées de rentrer à la maison.' },
+    p_gare: { who: 'un chauffeur de tap-tap', t: 'Donnez-nous un endroit pour stationner et nous paierons notre place.' },
+    p_fiscal: { who: 'un propriétaire du centre', t: 'Je veux bien payer la CFPB, mais je veux voir ce que la mairie en fait.' },
+    p_patrimoine: { who: 'un guide de Jacmel', t: 'Les visiteurs adorent les vieilles maisons à balcons, mais personne ne leur raconte leur histoire.' },
+    p_artisans: { who: 'un artisan du papier mâché', t: 'Nos masques sont admirés au carnaval, puis plus rien le reste de l’année.' },
+    p_upsej: { who: 'une jeune diplômée', t: 'J’ai mon diplôme, mais pour travailler je devrai partir à Port-au-Prince ou à l’étranger.' },
+    p_ecole_marbial: { who: 'un directeur d’école à Marbial', t: 'Timoun yo pa ka aprann ak vant vid.', fr: 'Les enfants ne peuvent pas apprendre le ventre vide.' },
+    p_port: { who: 'un pêcheur du wharf', t: 'On décharge dans les vagues, sans quai ni glace. Une partie du poisson se perd.' },
+    p_cs_marbial: { who: 'une agente de santé communautaire', t: 'Les vaccins doivent rester au froid. Sans réfrigérateur fiable, on refait le trajet à pied.' }
+  };
+
+  // Réaction quand le chantier correspondant est terminé.
+  var PRAISE = {
+    p_marche: { who: 'une madan sara', t: 'Mache a pwòp, kliyan yo tounen.', fr: 'Le marché est propre, les clients reviennent.' },
+    p_embouchure: { who: 'une habitante de la plaine basse', t: 'Pour la première fois, la rivière est restée dans son lit pendant les grosses pluies.' },
+    p_basville: { who: 'le comité de quartier de Bas-Ville', t: 'Les bacs sont là et le camion passe. Maintenant, il faut que ça dure.' },
+    p_mornes: { who: 'un planteur des mornes', t: 'Les rampes retiennent la terre, et les jeunes arbres fruitiers ont pris.' },
+    p_hopital: { who: 'une infirmière', t: 'Kouran an pa koupe ankò nan matènite a.', fr: 'Le courant ne coupe plus à la maternité.' },
+    p_edh: { who: 'une étudiante', t: 'Avec les lampadaires, on rentre du cours du soir sans avoir peur.' },
+    p_dinepa: { who: 'une mère de famille', t: 'Le kiosque est à deux rues, et le seau coûte moins cher qu’avant.' },
+    p_lycee: { who: 'un professeur du lycée', t: 'Les élèves restent toute la journée maintenant. Ça se voit sur l’assiduité, surtout chez les filles.' },
+    p_gare: { who: 'un chauffeur de tap-tap', t: 'Gen plas pou nou kounye a, lari a respire.', fr: 'On a une place maintenant, la rue respire.' },
+    p_fiscal: { who: 'un commerçant', t: 'Les reçus sont clairs et le budget est affiché. Ça donne envie de payer.' },
+    p_patrimoine: { who: 'un guide', t: 'Avec les panneaux et le point d’accueil, des visiteurs restent une nuit de plus.' },
+    p_artisans: { who: 'une artisane', t: 'La vitrine vend toute l’année, même loin du carnaval.' },
+    p_upsej: { who: 'un stagiaire à la mairie', t: 'Je fais mon stage au service technique. J’apprends, et je reste à Jacmel.' },
+    p_ecole_marbial: { who: 'une mère à Marbial', t: 'La cantine achète aux planteurs du coin : les enfants mangent et nous vendons.' },
+    p_port: { who: 'un pêcheur', t: 'Avec l’aire de débarquement, le poisson arrive frais au marché.' },
+    p_cs_marbial: { who: 'une agente de santé', t: 'Le réfrigérateur solaire tient. On vaccine à Marbial même.' }
+  };
+
+  // Ce qui empêche, dans la réalité, de régler chaque problème (bilan de fin de mandat).
+  var WHY = {
+    p_marche: 'la collecte des déchets demande un budget récurrent (camions, agents) que les droits de place seuls ne couvrent pas',
+    p_embouchure: 'un curage durable demande des engins, des ingénieurs et l’appui de l’État, au-delà des moyens d’une commune',
+    p_basville: 'tant que la collecte des déchets reste irrégulière, les ravines se rebouchent',
+    p_mornes: 'le reboisement prend des années et suppose d’offrir d’autres revenus aux familles qui vivent du charbon de bois',
+    p_hopital: 'l’hôpital relève du MSPP : la commune peut appuyer, pas décider seule',
+    p_edh: 'le réseau électrique relève de l’EDH ; la commune n’agit que sur l’éclairage public',
+    p_dinepa: 'le réseau d’eau relève de la DINEPA ; la commune coordonne et plaide',
+    p_lycee: 'les écoles publiques relèvent du MENFP ; la commune ne peut qu’appuyer',
+    p_gare: 'une gare suppose un terrain, des travaux et un accord avec les syndicats de chauffeurs',
+    p_fiscal: 'sans registre à jour, une partie de la CFPB (perçue par la DGI) n’est jamais collectée',
+    p_patrimoine: 'le patrimoine demande des savoir-faire et des financements spécialisés',
+    p_artisans: 'les artisans ont besoin de débouchés toute l’année, pas seulement au carnaval',
+    p_upsej: 'les emplois qualifiés dépendent de l’économie de toute la région',
+    p_ecole_marbial: 'les cantines dépendent de programmes nationaux et de partenaires aux financements irréguliers',
+    p_port: 'le port relève de l’APN ; la commune n’aménage que ses abords',
+    p_cs_marbial: 'le centre de santé relève du MSPP, et son accès dépend des routes rurales'
+  };
+
+  // Humeur générale (choisie selon la confiance et la situation).
+  var MOOD = {
+    low: [
+      { who: 'un chauffeur de moto-taxi', t: 'Meri a pale anpil, men nou pa wè anyen.', fr: 'Le maire parle beaucoup, mais on ne voit rien.' },
+      { who: 'une marchande', t: 'On paie nos droits de place. Et après ?' },
+      { who: 'un jeune du quartier', t: 'Tout moun pwomèt, pèsonn pa fè.', fr: 'Tout le monde promet, personne ne fait.' }
+    ],
+    mid: [
+      { who: 'un instituteur', t: 'Il y a du mouvement à la mairie. On attend de voir les résultats.' },
+      { who: 'une couturière', t: 'Ce n’est pas facile pour la mairie avec si peu d’argent. Mais il faut choisir les bonnes priorités.' },
+      { who: 'un retraité', t: 'On verra à la saison des pluies si les choses ont vraiment changé.' }
+    ],
+    high: [
+      { who: 'une marchande', t: 'Meri a vin wè nou, li koute nou.', fr: 'Le maire est venu nous voir, il nous a écoutés.' },
+      { who: 'un Jacmélien de Montréal', t: 'Budget publié, photos du chantier : enfin de la transparence.' },
+      { who: 'une enseignante', t: 'On ne règle pas tout, mais on sait ce que fait la mairie et pourquoi.' }
+    ],
+    broke: [{ who: 'un agent de voirie de la mairie', t: 'Nou pa touche depi de mwa.', fr: 'Nous ne sommes pas payés depuis deux mois.' }],
+    flood: [{ who: 'une habitante de la plaine basse', t: 'Dlo a monte nan kay la ankò. Nou pèdi matla ak liv timoun yo.', fr: 'L’eau est encore montée dans la maison. Nous avons perdu les matelas et les livres des enfants.' }],
+    dry: [{ who: 'un habitant de Bas-Ville', t: 'Il a plu fort et l’eau est passée. Les travaux ont servi.' }]
+  };
+
+  // Réactions aux décisions du maire.
+  var REACT = {
+    launch: [
+      { who: 'un habitant', t: 'Un chantier qui démarre, c’est bien. On jugera à la fin.' },
+      { who: 'un ingénieur à la retraite', t: 'Pensez à l’entretien : un ouvrage sans budget d’entretien ne dure pas.' }
+    ],
+    loan: [
+      { who: 'une enseignante', t: 'Emprunter à 18 % par an, c’est cher. J’espère que ça en vaut la peine.' },
+      { who: 'un commerçant', t: 'Dèt se chay. Men si travay la fèt, se pa lajan pèdi.', fr: 'La dette est un fardeau. Mais si le travail se fait, ce n’est pas de l’argent perdu.' }
+    ],
+    diaspora: [{ who: 'un Jacmélien de Miami', t: 'Je contribue, à condition de voir les photos et les factures du chantier.' }],
+    konbit: [{ who: 'un ancien du quartier', t: 'Men anpil, chay pa lou.', fr: 'Beaucoup de mains, la charge n’est pas lourde (proverbe).' }]
+  };
+
+  // Dilemmes : une situation la plupart des mois, sans bonne réponse unique.
+  // Option : label, hint, cost (HTG), fx (indicateurs), rev / upkeep (montants mensuels
+  // permanents), later [{in: mois, fx, money, text, cls}], voice, req() → raison de refus,
+  // run() → résultat aléatoire {text, fx, money, later, voice, cls}.
+  var DILEMMAS = [
+    {
+      id: 'salaires', cond: function () { return S.month >= 3; },
+      title: 'Les agents communaux réclament leurs arriérés',
+      text: 'Le syndicat des employés de la mairie vient vous voir : une partie du personnel (voirie, marché, état civil) attend trois mois de salaire, hérités de l’administration précédente. Ils menacent de faire grève. Or cet argent devait servir à lancer un chantier promis aux habitants.',
+      fact: 'Dans beaucoup de communes haïtiennes, la masse salariale absorbe l’essentiel des recettes. Quand le transfert de l’État arrive en retard, les salaires des agents municipaux sont souvent les premiers touchés.',
+      opts: [
+        { label: 'Payer tous les arriérés', cost: 450000, hint: 'Le personnel reprend le travail, mais le trésor fond.',
+          fx: { confiance: 2, vie: 1 },
+          voice: { who: 'une agente de l’état civil', t: 'Mèsi. Kounye a nou ka travay tèt poze.', fr: 'Merci. Maintenant nous pouvons travailler l’esprit tranquille.' } },
+        { label: 'Payer la moitié, avec un échéancier pour le reste', cost: 225000, hint: 'Un compromis : il faudra tenir parole dans trois mois.',
+          later: [{ in: 3, money: -225000, fx: { confiance: 1 }, text: 'Deuxième tranche des arriérés de salaires versée, comme promis au syndicat.' }],
+          voice: { who: 'le délégué syndical', t: 'On accepte l’échéancier. Mais on comptera les jours.' } },
+        { label: 'Garder l’argent pour le chantier', cost: 0, hint: 'Le chantier reste possible, mais une grève est probable.',
+          fx: { confiance: -3 },
+          later: [{ in: 1, fx: { vie: -2, economie: -1 }, money: -60000, cls: 'bad', text: '⚠️ Grève des agents communaux : le marché n’est plus nettoyé et la collecte des droits de place ralentit.' }],
+          voice: { who: 'un balayeur de rue', t: 'Yo mande nou travay san lajan ?', fr: 'On nous demande de travailler sans être payés ?' } }
+      ]
+    },
+    {
+      id: 'ministere', cond: function () { return S.month >= 4; },
+      title: 'Le MENFP propose une école… sur votre terrain',
+      text: 'La direction départementale de l’Éducation (MENFP) peut financer une école fondamentale publique à Jacmel. Condition : la commune fournit le terrain et prend en charge le gardiennage et le petit entretien. Le seul terrain communal disponible était prévu pour un futur marché agricole.',
+      fact: 'Les écoles publiques relèvent du MENFP. Mais un bâtiment sans budget d’entretien se dégrade vite : la question « qui paie l’entretien ? » doit être réglée avant la première pierre.',
+      opts: [
+        { label: 'Accepter et céder le terrain', cost: 0, upkeep: 20000, hint: 'Une école de plus, et un coût permanent pour la commune.',
+          fx: { capital: 4, confiance: 1 },
+          voice: { who: 'une mère de famille', t: 'Une école publique près de chez nous ! Mes enfants n’auront plus à traverser la ville.' } },
+        { label: 'Négocier une convention qui partage l’entretien', cost: 0, hint: 'Plus équilibré, mais le ministère peut choisir une autre commune.',
+          run: function () {
+            if (Math.random() < 0.55) return { text: 'Le MENFP étudie votre proposition de convention. Réponse dans deux mois.',
+              later: [{ in: 2, fx: { capital: 4, confiance: 1 }, upkeep: 8000, cls: 'good', text: '✅ Convention signée avec le MENFP : l’État assure les gros travaux, la commune le gardiennage. L’école sera construite.' }],
+              voice: { who: 'un conseiller pédagogique', t: 'Une convention claire, c’est une école qui durera.' } };
+            return { text: 'Le MENFP juge la convention trop lourde à négocier : l’école sera construite dans une autre commune du département.', fx: { confiance: -1 },
+              voice: { who: 'un parent d’élève', t: 'On a perdu l’école pour une histoire de papiers ?' }, cls: 'bad' };
+          } },
+        { label: 'Refuser et garder le terrain pour le marché agricole', cost: 0, hint: 'Le terrain reste libre pour l’économie locale ; des parents seront déçus.',
+          fx: { confiance: -1, economie: 1 },
+          voice: { who: 'un parent d’élève', t: 'Une école refusée… Il faudra nous expliquer pourquoi.' } }
+      ]
+    },
+    {
+      id: 'cyclone', prio: true, cond: function () { var c = calMonth(S.month); return c >= 8 && c <= 10; },
+      title: 'Un ouragan approche du Sud-Est',
+      text: function () {
+        var n = unresolvedFlood().length;
+        return 'Le Centre national de météorologie annonce un ouragan qui pourrait toucher le Sud-Est d’ici 48 heures. Sa trajectoire reste incertaine. Comme président du Comité communal de protection civile, vous devez décider avec la DPC. ' +
+          (n ? '<b>' + n + ' zone(s) à risque</b> ne sont pas encore protégées.' : 'Vos ouvrages de protection devraient limiter les dégâts.');
+      },
+      fact: 'Le maire préside le Comité communal de protection civile. Évacuer coûte cher et bouleverse la vie des familles : si l’ouragan dévie, on le reprochera. Ne pas évacuer peut coûter des vies. C’est l’un des choix les plus difficiles d’un élu local.',
+      opts: [
+        { label: 'Évacuation préventive des zones basses', cost: 250000, hint: 'Transport, abris dans les écoles, repas. Coûteux, et peut-être « pour rien ».',
+          run: function () {
+            var n = unresolvedFlood().length;
+            if (Math.random() < 0.55) {
+              S.stats.storms++;
+              return { cls: 'good', text: '🌀 L’ouragan a frappé la côte sud. Les familles évacuées sont saines et sauves ; les dégâts matériels restent importants.',
+                fx: { confiance: 4, vie: -0.5 * n, economie: -0.5 * n },
+                voice: { who: 'une habitante relogée dans une école', t: 'Nou pèdi kèk bagay, men nou la, nou tout vivan.', fr: 'Nous avons perdu des affaires, mais nous sommes là, tous vivants.' } };
+            }
+            return { text: 'L’ouragan a dévié vers le large. Les familles rentrent chez elles ; certains trouvent que la mairie a dépensé pour rien.', fx: { confiance: -2 },
+              voice: { who: 'un commerçant', t: 'Tout ce dérangement pour une pluie…' } };
+          } },
+        { label: 'Alerte seulement : radio, haut-parleurs, relais des CASEC', cost: 40000, hint: 'Chacun décide de partir ou non. Peu coûteux, risqué si l’ouragan frappe.',
+          run: function () {
+            var n = unresolvedFlood().length;
+            if (Math.random() < 0.55) {
+              S.stats.storms++;
+              return { cls: 'bad', text: '🌀 L’ouragan a frappé. Beaucoup de familles sont parties à temps grâce à l’alerte, mais d’autres ont été surprises par la montée des eaux.',
+                fx: { vie: -1 - 1.2 * n, securite: -1, economie: -0.5 * n, confiance: -1 }, money: -60000 * n,
+                voice: { who: 'un pêcheur', t: 'On a entendu l’alerte à la radio, mais où aller avec les enfants ?' } };
+            }
+            return { text: 'L’ouragan a dévié vers le large. L’alerte a été bien relayée par les radios et les CASEC.', fx: { confiance: 1 },
+              voice: { who: 'une animatrice de radio locale', t: 'L’alerte est passée partout, jusque dans les mornes.' } };
+          } },
+        { label: 'Attendre que la trajectoire se confirme', cost: 0, hint: 'Rien à payer aujourd’hui. Si l’ouragan frappe, il sera trop tard pour évacuer.',
+          run: function () {
+            var n = unresolvedFlood().length;
+            if (Math.random() < 0.55) {
+              S.stats.storms++;
+              return { cls: 'bad', text: '🌀 L’ouragan a frappé sans évacuation préalable. Les secours ont dû intervenir dans l’urgence, de nuit.',
+                fx: { vie: -2 - 2 * n, securite: -2, economie: -n, confiance: -5 }, money: -100000 * Math.max(1, n),
+                voice: { who: 'une habitante de la plaine basse', t: 'Poukisa yo pa t avèti nou pi bonè ?', fr: 'Pourquoi ne nous a-t-on pas prévenus plus tôt ?' } };
+            }
+            return { text: 'L’ouragan a dévié vers le large. Cette fois, l’attente n’a rien coûté.',
+              voice: { who: 'un membre du Comité de protection civile', t: 'On a eu de la chance. La prochaine fois, il faudra décider plus tôt.' } };
+          } }
+      ]
+    },
+    {
+      id: 'marchandes', cond: function () { return S.month >= 2; },
+      title: 'Les étals débordent sur la chaussée',
+      text: 'Autour du Marché de fer, de plus en plus de marchandes s’installent sur la chaussée, faute de place. Les tap-taps ne passent plus, les chauffeurs protestent et les boutiquiers se plaignent. Les marchandes, elles, n’ont pas d’autre endroit pour vendre.',
+      fact: 'La mairie gère les marchés publics et y perçoit les droits de place. Les associations de marchandes sont des interlocutrices organisées : un déplacement imposé sans solution se termine souvent par un retour… au même endroit.',
+      opts: [
+        { label: 'Dégager la chaussée avec la police municipale', cost: 0, hint: 'La circulation reprend, au prix de la colère des marchandes.',
+          fx: { economie: -2, confiance: -4, securite: 1 },
+          voice: { who: 'une marchande', t: 'Yo kraze tab mwen. Ki kote pou m vann kounye a ?', fr: 'Ils ont cassé ma table. Où vais-je vendre maintenant ?' } },
+        { label: 'Négocier un nouvel espace avec l’association des marchandes', cost: 150000, hint: 'Plus lent et plus cher, mais durable.',
+          fx: { confiance: 2 },
+          later: [{ in: 2, fx: { economie: 2, securite: 1 }, cls: 'good', text: 'Le nouvel espace de vente est aménagé avec l’association des marchandes : la chaussée se libère.' }],
+          voice: { who: 'la présidente de l’association des marchandes', t: 'Pour une fois, on nous a demandé notre avis.' } },
+        { label: 'Tolérer pour l’instant', cost: 0, hint: 'Aucun conflit aujourd’hui ; le problème grossit.',
+          fx: { economie: 1, securite: -1 },
+          later: [{ in: 2, fx: { vie: -1, confiance: -1 }, cls: 'bad', text: 'Les embouteillages autour du marché empirent ; un accident blesse un motard.' }],
+          voice: { who: 'un chauffeur de tap-tap', t: 'Il faut une heure pour traverser le marché !' } }
+      ]
+    },
+    {
+      id: 'donateur', cond: function () { return S.month >= 5; },
+      title: 'Une association de la diaspora veut offrir une fontaine',
+      text: 'Une association de Jacméliens de New York offre 500 000 HTG pour une fontaine monumentale sur une place du centre, avec une plaque à son nom. Vos services techniques auraient préféré cet argent pour le drainage des quartiers bas, moins visible.',
+      fact: 'De nombreuses associations de la diaspora soutiennent leur ville d’origine (écoles, dispensaires, fêtes patronales). Un accord écrit sur l’usage des fonds et des comptes rendus réguliers protègent les deux parties.',
+      opts: [
+        { label: 'Accepter la fontaine', cost: 0, upkeep: 5000, hint: 'Un beau symbole, un donateur fier… et un entretien à prévoir.',
+          fx: { economie: 1, confiance: 1 },
+          voice: { who: 'le président de l’association', t: 'Nous sommes fiers de laisser une trace dans notre ville natale.' } },
+        { label: 'Proposer de financer plutôt le drainage', cost: 0, hint: 'Plus utile, mais l’association peut refuser.',
+          run: function () {
+            if (Math.random() < 0.5) {
+              var target = unresolvedFlood().filter(function (pid) { return S.projects[pid].status === 'none'; })[0];
+              if (target) { S.projects[target].fund += 400000; S.projects[target].fundAge = 0; }
+              else S.treasury += 400000;
+              return { cls: 'good', fx: { confiance: 2 },
+                text: 'L’association accepte : 400 000 HTG affectés ' + (target ? 'au chantier « ' + PROBLEMS[target].project.name + ' »' : 'aux travaux de drainage') + ', avec un rapport public.',
+                voice: { who: 'une membre de l’association', t: 'Moins visible qu’une fontaine, mais nos familles vivent dans ces quartiers.' } };
+            }
+            return { fx: { confiance: -1 }, text: 'L’association décline : « ce n’est pas le projet que nos membres ont financé ».',
+              voice: { who: 'le président de l’association', t: 'Nous voulions offrir quelque chose de beau à Jacmel.' } };
+          } },
+        { label: 'Refuser poliment', cost: 0, hint: 'Vous gardez la maîtrise des priorités, mais vous froissez un partenaire.',
+          fx: { confiance: -1 } }
+      ]
+    },
+    {
+      id: 'casec', cond: function () { return S.month >= 3; },
+      title: 'La route de Marbial ou la rue du centre ?',
+      text: 'Le CASEC de Marbial demande de réparer la route rurale coupée par les pluies : les planteurs n’arrivent plus à descendre leurs produits au marché. Au même moment, les commerçants du centre-ville réclament la réfection d’une rue défoncée. Vous ne pouvez financer qu’un seul chantier.',
+      fact: 'Les sections communales rurales sont administrées par un <b>CASEC</b> (Conseil d’administration de la section communale) et une <b>ASEC</b> (Assemblée de la section communale), élus. Une grande partie des habitants de la commune vit hors de la ville.',
+      opts: [
+        { label: 'Réparer la route de Marbial', cost: 400000, hint: 'Les mornes respirent ; le centre-ville grogne.',
+          fx: { economie: 2, vie: 1 },
+          voice: { who: 'un membre du CASEC de Marbial', t: 'Wout la louvri, pwodwi yo ka desann.', fr: 'La route est ouverte, les produits peuvent descendre.' } },
+        { label: 'Refaire la rue du centre', cost: 400000, hint: 'Visible et apprécié en ville ; les sections rurales se sentent oubliées.',
+          fx: { economie: 1, confiance: 2 },
+          later: [{ in: 2, fx: { confiance: -2, economie: -1 }, cls: 'bad', text: 'Des planteurs de Marbial protestent : « la commune s’arrête-t-elle aux limites de la ville ? »' }],
+          voice: { who: 'un commerçant du centre', t: 'Enfin une rue praticable devant nos boutiques.' } },
+        { label: 'Réparation provisoire en konbit avec le CASEC', cost: 120000, hint: 'Peu coûteux, mais la route ne tiendra pas longtemps.',
+          req: function () { return S.ind.confiance < 40 ? 'Confiance trop faible pour mobiliser un konbit (40 requis)' : null; },
+          fx: { economie: 1, confiance: 1 },
+          later: [{ in: 4, fx: { economie: -1 }, cls: 'event', text: 'Les pluies ont de nouveau abîmé la route de Marbial réparée en konbit : il faudra un vrai chantier.' }],
+          voice: { who: 'une planteuse de Marbial', t: 'Nou travay ansanm, men fòk leta vin fè l byen.', fr: 'Nous avons travaillé ensemble, mais il faudra que l’État vienne la faire correctement.' } }
+      ]
+    },
+    {
+      id: 'carnaval', prio: true, cond: function () { var c = calMonth(S.month); return c === 12 || c === 1; },
+      title: 'Le comité du carnaval demande votre appui',
+      text: 'Le comité du carnaval demande une contribution de la mairie pour les chars, la sonorisation et la sécurité. Le carnaval fait vivre artisans, couturières, musiciens et petits commerces. Mais chaque gourde donnée manquera ailleurs.',
+      fact: 'Le carnaval de Jacmel est connu bien au-delà d’Haïti pour ses masques et costumes en papier mâché, fabriqués par des artisans locaux pendant des mois.',
+      opts: [
+        { label: 'Contribuer pleinement', cost: 450000, hint: 'Un grand carnaval, plus de visiteurs… et moins pour les chantiers.',
+          fx: { confiance: 2 },
+          laterFn: function () { return [{ in: monthsUntil(2), fx: { economie: 3 }, money: 150000, cls: 'good', text: 'Grâce à l’appui de la mairie, le carnaval attire davantage de visiteurs : retombées supplémentaires.' }]; },
+          voice: { who: 'un artisan du carnaval', t: 'Kanaval la pral bèl ane sa a !', fr: 'Le carnaval sera beau cette année !' } },
+        { label: 'Contribution modeste, avec des sponsors locaux', cost: 150000, hint: 'Le carnaval a lieu, plus modeste ; les entreprises locales s’affichent.',
+          fx: { confiance: 1 },
+          laterFn: function () { return [{ in: monthsUntil(2), fx: { economie: 1 }, text: 'Carnaval soutenu par la mairie et des entreprises locales.' }]; },
+          voice: { who: 'une couturière', t: 'Ce sera plus simple cette année, mais on défilera.' } },
+        { label: 'Ne rien donner cette année', cost: 0, hint: 'L’argent reste pour les chantiers ; le carnaval sera réduit.',
+          fx: { confiance: -3 },
+          laterFn: function () { return [{ in: monthsUntil(2), fx: { economie: -1 }, cls: 'event', text: 'Carnaval plus modeste cette année, faute de moyens.' }]; },
+          voice: { who: 'un musicien', t: 'Jacmel sans carnaval, ce n’est plus Jacmel.' } }
+      ]
+    },
+    {
+      id: 'embauche', cond: function () { return S.month >= 4; },
+      title: 'Des emplois à la mairie pour des proches ?',
+      text: 'Des notables influents de la commune demandent que la mairie embauche quinze de leurs proches. Le chômage des jeunes est réel, et refuser vous coûtera des appuis. Mais la masse salariale dévore déjà le budget.',
+      fact: 'Les comptes des communes sont contrôlés par la <b>CSCCA</b>. Une masse salariale qui gonfle laisse moins d’argent pour les services et les chantiers ; recruter sur concours pour des postes techniques renforce au contraire la mairie.',
+      opts: [
+        { label: 'Embaucher les quinze personnes', cost: 0, upkeep: 75000, hint: 'Des soutiens satisfaits, un coût permanent.',
+          fx: { confiance: 2 },
+          later: [{ in: 6, fx: { confiance: -3 }, cls: 'bad', text: 'Un contrôle relève des embauches sans fiche de poste à la mairie. La presse locale s’en empare.' }],
+          voice: { who: 'un notable', t: 'Vous savez reconnaître vos amis.' } },
+        { label: 'Ouvrir un concours pour quatre postes techniques', cost: 0, upkeep: 30000, rev: 25000, hint: 'Moins de postes, mais des compétences : la collecte s’améliore.',
+          fx: { capital: 2, confiance: -1 },
+          voice: { who: 'une jeune comptable', t: 'J’ai réussi le concours de la mairie, sans piston !' } },
+        { label: 'Refuser', cost: 0, hint: 'Le budget est préservé ; vous perdez des appuis.',
+          fx: { confiance: -2 },
+          voice: { who: 'un notable', t: 'On se souviendra de qui nous a aidés…' } }
+      ]
+    },
+    {
+      id: 'ong', cond: function () { return S.month >= 3; },
+      title: 'Une ONG veut construire des latrines, à sa façon',
+      text: 'Une ONG internationale propose de construire des latrines et des points d’eau dans deux quartiers, entièrement financés et réalisés par elle, en trois mois. Elle a son propre plan et ne prévoit ni la DINEPA ni la mairie pour la gestion après son départ.',
+      fact: 'La loi-cadre de 2009 confie l’eau potable et l’assainissement à la <b>DINEPA</b>. Après le séisme de 2010, beaucoup d’ouvrages construits sans plan d’entretien ni coordination avec les autorités locales ont cessé de fonctionner après la fin des projets.',
+      opts: [
+        { label: 'Laisser faire', cost: 0, hint: 'Rapide et gratuit ; et après le départ de l’ONG ?',
+          fx: { vie: 2, confiance: -1 },
+          later: [{ in: 6, fx: { vie: -2, confiance: -1 }, cls: 'bad', text: 'L’ONG est partie ; personne n’entretient ses points d’eau, deux sont déjà hors service.' }],
+          voice: { who: 'un habitant', t: 'Des latrines tout de suite, c’est toujours ça. Mais qui viendra les vider ?' } },
+        { label: 'Exiger une convention avec la mairie et la DINEPA', cost: 0, hint: 'Des ouvrages durables, si l’ONG accepte de prendre le temps.',
+          run: function () {
+            if (Math.random() < 0.7) return { text: 'L’ONG accepte de revoir son plan avec la DINEPA et un comité de quartier. Les travaux prendront plus de temps.',
+              later: [{ in: 3, fx: { vie: 3, confiance: 2 }, cls: 'good', text: '✅ Les ouvrages de l’ONG sont livrés avec un comité de gestion et un plan d’entretien signé avec la DINEPA.' }],
+              voice: { who: 'une technicienne de la DINEPA', t: 'Enfin un projet qui pense à l’après.' } };
+            return { fx: { vie: -1 }, text: 'L’ONG juge les délais trop longs et part travailler dans une autre commune.',
+              voice: { who: 'une habitante', t: 'Ils sont partis… et nous n’avons toujours pas de latrines.' } };
+          } },
+        { label: 'Refuser', cost: 0, hint: 'Pas d’ouvrage orphelin… mais pas d’ouvrage du tout.',
+          fx: { confiance: -1 } }
+      ]
+    },
+    {
+      id: 'sable', cond: function () { return S.month >= 3 && !done('p_embouchure'); },
+      title: 'Extraction de sable dans la rivière',
+      text: 'Des dizaines de travailleurs extraient du sable dans le lit de la Grande Rivière de Jacmel pour les chantiers de la ville. C’est leur gagne-pain, mais les berges s’effondrent et le risque d’inondation augmente.',
+      fact: 'Le sable de rivière alimente la construction et fait vivre de nombreux travailleurs, mais son extraction non encadrée fragilise les berges. L’exploitation des carrières est réglementée au niveau national (Bureau des mines et de l’énergie) ; la mairie peut prendre des arrêtés et organiser, avec les services de l’État.',
+      opts: [
+        { label: 'Interdire par arrêté municipal', cost: 0, hint: 'Les berges respirent ; des familles perdent leur revenu.',
+          fx: { economie: -2, confiance: -3, securite: 1 },
+          later: [{ in: 4, fx: { vie: 1 }, cls: 'good', text: 'Les berges se stabilisent depuis l’arrêt de l’extraction.' }],
+          voice: { who: 'un extracteur de sable', t: 'Se sab la ki nouri pitit mwen.', fr: 'C’est le sable qui nourrit mes enfants.' } },
+        { label: 'Encadrer : zones autorisées et comité des extracteurs', cost: 80000, rev: 15000, hint: 'Une redevance modeste, des berges mieux protégées ; il faudra contrôler.',
+          fx: { confiance: 1 },
+          later: [{ in: 3, fx: { vie: 1 }, cls: 'good', text: 'Les zones d’extraction balisées épargnent les berges les plus fragiles.' }],
+          voice: { who: 'le porte-parole des extracteurs', t: 'Des règles claires, on peut les respecter si on nous laisse travailler.' } },
+        { label: 'Laisser faire', cost: 0, hint: 'Pas de conflit ; la rivière, elle, n’attend pas.',
+          fx: { economie: 1 },
+          later: [{ in: 3, fx: { vie: -2, securite: -1 }, cls: 'bad', text: 'Un pan de berge s’effondre près d’un jardin de la plaine : l’extraction continue sans règle.' }] }
+      ]
+    },
+    {
+      id: 'fgdct', prio: true, cond: function () { return S.fgdctArrears > 0; },
+      title: 'Le transfert de l’État n’est pas arrivé',
+      text: function () {
+        return 'Le transfert du FGDCT (' + fmt(S.fgdctArrears) + ') n’est pas arrivé. Les fournisseurs (carburant, matériaux) attendent d’être payés et le personnel s’inquiète pour la fin du mois.';
+      },
+      fact: 'Le FGDCT est alimenté par des taxes nationales et réparti entre les collectivités. Ses versements dépendent de la trésorerie de l’État central et peuvent arriver en retard, alors que la plupart des communes en dépendent fortement.',
+      opts: [
+        { label: 'Aller plaider à Port-au-Prince auprès du MICT', cost: 35000, hint: 'Un voyage coûteux sur une route peu sûre ; résultat incertain.',
+          run: function () {
+            if (Math.random() < 0.5) {
+              var a = S.fgdctArrears; S.treasury += a; S.fgdctArrears = 0;
+              return { cls: 'good', fx: { confiance: 1 }, text: 'Votre démarche aboutit : le MICT débloque le transfert en retard (' + fmt(a) + ').',
+                voice: { who: 'un agent de la mairie', t: 'Le maire est allé chercher l’argent lui-même. Ça compte.' } };
+            }
+            return { text: 'On vous reçoit poliment au ministère, mais le Trésor public n’a pas encore les fonds. Le transfert arrivera « dès que possible ».' };
+          } },
+        { label: 'Retarder le paiement des fournisseurs', cost: 0, hint: 'Les commerçants locaux font crédit… et s’en souviendront.',
+          fx: { confiance: -1, economie: -1 },
+          voice: { who: 'un fournisseur de matériaux', t: 'Je fais crédit à la mairie, mais moi aussi j’ai des employés.' } },
+        { label: 'Expliquer publiquement la situation (radio, affichage)', cost: 5000, hint: 'La transparence ne paie pas les factures, mais elle évite les rumeurs.',
+          fx: { confiance: 1 },
+          voice: { who: 'une auditrice de radio', t: 'Au moins, on sait pourquoi ça bloque.' } }
+      ]
+    },
+    {
+      id: 'dechets', cond: function () { return S.month >= 2; },
+      title: 'Le camion de ramassage est en panne',
+      text: 'Le seul camion de ramassage des ordures de la mairie est en panne. Les déchets s’accumulent dans les rues et finiront dans les ravines à la première pluie.',
+      fact: 'La gestion des déchets solides est l’une des tâches les plus visibles des mairies. Les déchets jetés dans les ravines bouchent l’écoulement et aggravent les inondations.',
+      opts: [
+        { label: 'Réparer le vieux camion', cost: 180000, hint: 'Efficace tout de suite ; le camion est vieux.',
+          fx: { vie: 1 },
+          later: [{ in: 8, fx: { vie: -1 }, money: -60000, cls: 'event', text: 'Nouvelle panne du vieux camion de ramassage : réparation d’urgence.' }],
+          voice: { who: 'un chauffeur de la voirie', t: 'Il roule, mais il faudra un jour un vrai camion.' } },
+        { label: 'Louer des camions à une entreprise privée (6 mois)', cost: 0, hint: '40 000 HTG par mois pendant six mois ; un service régulier.',
+          fx: { vie: 2 },
+          laterFn: function () { var l = []; for (var i = 1; i <= 6; i++) l.push({ in: i, money: -40000 }); return l; },
+          voice: { who: 'une habitante', t: 'Le camion passe deux fois par semaine, à heure fixe. On sort les poubelles au bon moment.' } },
+        { label: 'Journées de propreté avec les comités de quartier', cost: 30000, hint: 'Mobilisateur et peu coûteux, mais sans camion les tas reviennent.',
+          req: function () { return S.ind.confiance < 40 ? 'Confiance trop faible pour mobiliser les quartiers (40 requis)' : null; },
+          fx: { vie: 1, confiance: 2 },
+          later: [{ in: 2, fx: { vie: -1 }, cls: 'event', text: 'Sans camion, les tas d’ordures reviennent après les journées de propreté.' }],
+          voice: { who: 'un jeune du comité de quartier', t: 'On a nettoyé toute la rue en une matinée !' } }
+      ]
+    }
+  ];
+
+  // Ce que chaque joueur devrait retenir sur les communes haïtiennes (bilan).
+  var REAL_FACTS = [
+    'Les communes haïtiennes dépendent fortement du transfert de l’État (FGDCT), qui arrive parfois en retard ; leurs recettes propres (CFPB, patente, droits de place) restent faibles.',
+    'La Constitution de 1987 prévoit un Conseil municipal élu de trois membres pour quatre ans. Faute d’élections, beaucoup de communes ont été dirigées par des agents intérimaires nommés par l’Exécutif.',
+    'Santé, écoles, eau, électricité, port : ces services relèvent surtout de l’État central (MSPP, MENFP, DINEPA, EDH, APN). Le maire coordonne, plaide et cofinance.',
+    'Les communes sont sous la tutelle du MICT, et leurs comptes sont contrôlés par la CSCCA.',
+    'Dans les sections communales rurales, le CASEC et l’ASEC sont les relais de proximité de la population.'
+  ];
+
+  // =====================================================================
   // 2. ÉTAT ET SAUVEGARDE
   // =====================================================================
 
@@ -252,8 +648,18 @@
       month: 1, treasury: BUDGET.start, ind: ind, prev: Object.assign({}, ind),
       inquiries: INQUIRIES_PER_MONTH, investigated: {}, discovered: [], projects: projects,
       loans: [], pendingLoan: 0, campaign: null, lastKonbit: -99, fgdctArrears: 0,
-      log: [], over: false, layers: { eau: true, energie: false, eco: false }
+      log: [], over: false, layers: { eau: true, energie: false, eco: false },
+      voices: [], unread: 0, dilemma: null, usedDilemmas: [], choices: [], later: [],
+      extraRev: 0, extraUpkeep: 0,
+      stats: { konbit: 0, diaspora: 0, loans: 0, fgdctLate: 0, floods: 0, floodsHeld: 0, storms: 0, broke: 0 }
     };
+  }
+  // Complète une sauvegarde ancienne avec les champs ajoutés depuis.
+  function upgrade(st) {
+    var def = newState();
+    Object.keys(def).forEach(function (k) { if (st[k] === undefined) st[k] = def[k]; });
+    Object.keys(def.stats).forEach(function (k) { if (st.stats[k] === undefined) st.stats[k] = 0; });
+    return st;
   }
 
   function save() {
@@ -269,7 +675,7 @@
       Object.keys(PROBLEMS).forEach(function (id) {
         if (!st.projects[id]) st.projects[id] = { status: 'none', monthsLeft: 0, fund: 0, fundAge: 0, konbit: false, paid: 0 };
       });
-      return st;
+      return upgrade(st);
     } catch (e) { return null; }
   }
 
@@ -519,12 +925,14 @@
     st.monthsLeft = konbit ? Math.max(1, pr.months - 1) : pr.months;
     if (konbit) {
       S.lastKonbit = S.month;
+      S.stats.konbit++;
       applyEffects({ confiance: 4, vie: 1 });
       addLog('🤝 <b>Konbit</b> lancé : « ' + pr.name + ' ». Les habitants apportent leurs bras, la mairie fournit outils et repas.', 'good');
     } else {
       addLog('🏗️ Chantier lancé : « ' + pr.name + ' » (' + fmt(cost) + (fromFund ? ', dont ' + fmt(fromFund) + ' de la diaspora' : '') + ').', '');
     }
     refreshMarker(PROBLEMS[pid].where);
+    addVoice(pick(konbit ? REACT.konbit : REACT.launch), konbit ? 'pos' : '', true);
     save();
     renderAll();
     closeModal();
@@ -561,12 +969,128 @@
     S.campaign = { pid: pid };
     applyEffects({ confiance: 2 });
     addLog('🌎 Appel à la diaspora pour « ' + PROBLEMS[pid].project.name + ' ». Le budget détaillé du chantier est publié pour garantir la transparence.', 'good');
+    addVoice(pick(REACT.diaspora), 'ask', true);
     closeModal(); renderAll(); save();
+  }
+
+  // ---- Voix des citoyens ----
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function addVoice(v, tone, showToast) {
+    if (!v) return;
+    S.voices.unshift({ m: S.month, who: v.who, t: v.t, fr: v.fr || '', tone: tone || '' });
+    if (S.voices.length > 60) S.voices.length = 60;
+    S.unread++;
+    if (showToast) toast('💬 « ' + v.t + ' »<br><small>— ' + v.who + '</small>');
+  }
+  function voiceHTML(v) {
+    return '<span class="q">« ' + v.t + ' »</span>' + (v.fr ? '<span class="fr">' + v.fr + '</span>' : '') +
+      '<span class="who">— ' + v.who + '</span>';
+  }
+  // Chaque mois : une demande liée à un problème non réglé (les problèmes encore
+  // cachés donnent ainsi des indices) et l'humeur générale de la commune.
+  function monthlyVoices(ev) {
+    var open = Object.keys(PROBLEMS).filter(function (pid) {
+      return S.projects[pid].status === 'none' && pid !== S.lastDemand;
+    });
+    if (open.length) {
+      var bag = [];
+      open.forEach(function (pid) { for (var i = 0; i < PROBLEMS[pid].sev; i++) bag.push(pid); });
+      var pid = pick(bag);
+      S.lastDemand = pid;
+      addVoice(DEMANDS[pid], 'ask');
+    }
+    var c = S.ind.confiance;
+    var pool = ev.flood ? MOOD.flood : ev.floodHeld ? MOOD.dry : S.treasury < 0 ? MOOD.broke :
+      c < 35 ? MOOD.low : c > 60 ? MOOD.high : MOOD.mid;
+    var tone = (pool === MOOD.high || pool === MOOD.dry) ? 'pos' : (pool === MOOD.mid ? '' : 'neg');
+    var fresh = pool.filter(function (v) { return v.t !== S.lastMood; });
+    var v = pick(fresh.length ? fresh : pool);
+    S.lastMood = v.t;
+    addVoice(v, tone);
+  }
+
+  // ---- Dilemmes ----
+  function monthsUntil(cm) { return ((cm - calMonth(S.month) + 12) % 12) || 12; }
+  function dilemmaKey(d) {
+    if (d.id === 'carnaval') return d.id + '@' + Math.floor((S.month + 10) / 12);   // une fois par carnaval
+    if (d.prio) return d.id + '@' + Math.floor((S.month - 1) / 12);                // une fois par an
+    return d.id;                                                                     // une fois par mandat
+  }
+  function dilemmaById(id) { return DILEMMAS.filter(function (d) { return d.id === id; })[0] || null; }
+  function pickDilemma() {
+    if (S.over || S.month < 2) return null;
+    var elig = DILEMMAS.filter(function (d) { return S.usedDilemmas.indexOf(dilemmaKey(d)) < 0 && d.cond(); });
+    if (!elig.length) return null;
+    var prio = elig.filter(function (d) { return d.prio; });
+    if (prio.length) return pick(prio).id;
+    return Math.random() < 0.7 ? pick(elig).id : null;
+  }
+  function optReason(o) {
+    var r = o.req ? o.req() : null;
+    if (r) return r;
+    if (o.cost && o.cost > S.treasury) return 'Trésor insuffisant (' + fmt(o.cost) + ' nécessaires)';
+    return null;
+  }
+  function openDilemma() {
+    var d = dilemmaById(S.dilemma);
+    if (!d) return;
+    var allBlocked = true;
+    var opts = d.opts.map(function (o, i) {
+      var r = optReason(o);
+      if (!r) allBlocked = false;
+      return '<button class="choice" data-dilemma="' + i + '" ' + (r ? 'disabled' : '') + '><b>' + o.label + '</b><small>' +
+        (o.cost ? 'Coût : ' + fmt(o.cost) + ' · ' : '') + (o.upkeep ? 'Engagement : ' + fmt(o.upkeep) + '/mois · ' : '') +
+        o.hint + (r ? ' · ⚠️ ' + r : '') + '</small></button>';
+    }).join('');
+    if (allBlocked) opts += '<button class="choice" data-dilemma="-1"><b>Reporter la décision, faute de moyens</b><small>Personne n’est satisfait, mais la commune ne peut rien engager.</small></button>';
+    openModal('<p class="kicker">⚖️ Décision du mois — ' + dateLabel(S.month) + '</p><h3>' + d.title + '</h3>' +
+      '<p>' + (typeof d.text === 'function' ? d.text() : d.text) + '</p>' +
+      '<div class="fact"><b>Le saviez-vous ?</b> ' + d.fact + '</div>' +
+      '<p class="small muted">Il n’y a pas de bonne réponse unique : chaque choix a un prix, parfois plus tard.</p>' + opts);
+  }
+  function chooseDilemma(i) {
+    var d = dilemmaById(S.dilemma);
+    if (!d || S.over) return;
+    var o = i < 0 ? { label: 'Décision reportée faute de moyens', hint: '', fx: { confiance: -1 } } : d.opts[i];
+    if (!o) return;
+    var reason = i < 0 ? null : optReason(o);
+    if (reason) { toast(reason); return; }
+    S.dilemma = null;
+    S.usedDilemmas.push(dilemmaKey(d));
+    S.treasury -= o.cost || 0;
+    applyEffects(o.fx);
+    if (o.rev) S.extraRev += o.rev;
+    if (o.upkeep) S.extraUpkeep += o.upkeep;
+    var later = (o.later || []).concat(o.laterFn ? o.laterFn() : []);
+    var res = o.run ? o.run() : null;
+    if (res) {
+      applyEffects(res.fx);
+      if (res.money) S.treasury += res.money;
+      later = later.concat(res.later || []);
+    }
+    later.forEach(function (l) {
+      S.later.push({ m: S.month + l.in, fx: l.fx || null, money: l.money || 0, upkeep: l.upkeep || 0, text: l.text || '', cls: l.cls || '' });
+    });
+    var trust = ((o.fx || {}).confiance || 0) + ((((res && res.fx) || {}).confiance) || 0);
+    var voice = (res && res.voice) || o.voice;
+    if (voice) addVoice(voice, trust > 0 ? 'pos' : trust < 0 ? 'neg' : '');
+    S.choices.push({ m: S.month, title: d.title, label: o.label });
+    addLog('⚖️ <b>' + d.title + '</b> — votre décision : ' + o.label + (o.cost ? ' (' + fmt(o.cost) + ')' : '') + '.' +
+      (res && res.text ? '<br>' + res.text : ''), (res && res.cls) || 'event');
+    save();
+    renderAll();
+    openModal('<p class="kicker">Décision — ' + dateLabel(S.month) + '</p><h3>' + d.title + '</h3>' +
+      '<p><b>Votre choix :</b> ' + o.label + '.</p>' +
+      (res && res.text ? '<p>' + res.text + '</p>' : '') +
+      (voice ? '<div class="voice ' + (trust > 0 ? 'pos' : trust < 0 ? 'neg' : '') + '">' + voiceHTML(voice) + '</div>' : '') +
+      (later.some(function (l) { return l.text; }) ? '<p class="small muted">Certaines conséquences se feront sentir dans les prochains mois.</p>' : '') +
+      '<div class="row"><button class="btn solid" data-close="1">Continuer</button></div>');
   }
 
   // ---- Fin du mois ----
   function endMonth() {
     if (S.over) { showEnd(); return; }
+    if (S.dilemma) { openDilemma(); toast('Une décision vous attend avant de terminer le mois.'); return; }
     S.prev = Object.assign({}, S.ind);
     var cm = calMonth(S.month);
     var lines = [];
@@ -576,6 +1100,7 @@
     var fg = BUDGET.fgdct;
     if (Math.random() < 0.15) {
       S.fgdctArrears += fg; fg = 0;
+      S.stats.fgdctLate++;
       addLog("⏳ Le transfert du FGDCT n'est pas arrivé ce mois-ci : retard de trésorerie de l'État central.", 'event');
     } else if (S.fgdctArrears) {
       fg += S.fgdctArrears; S.fgdctArrears = 0;
@@ -587,7 +1112,7 @@
         upkeep += PROBLEMS[pid].project.upkeep || 0;
       }
     });
-    var local = Math.round((BUDGET.cfpb + BUDGET.patente + BUDGET.marche + bonusRev) * collect);
+    var local = Math.round((BUDGET.cfpb + BUDGET.patente + BUDGET.marche + bonusRev + S.extraRev) * collect);
     lines.push(['Transfert FGDCT', fg]);
     lines.push(['Taxes locales (CFPB, patente, marché…)', local]);
 
@@ -595,10 +1120,23 @@
     var ev = monthEvent(cm);
     if (ev.money) lines.push([ev.moneyLabel, ev.money]);
 
+    // Suites différées des décisions (dilemmes)
+    var laterMoney = 0, laterTexts = [];
+    S.later = S.later.filter(function (l) {
+      if (l.m > S.month) return true;
+      laterMoney += l.money || 0;
+      applyEffects(l.fx || {});
+      if (l.upkeep) S.extraUpkeep += l.upkeep;
+      if (l.text) laterTexts.push(l);
+      return false;
+    });
+    if (laterMoney) lines.push(['Suites de vos décisions', laterMoney]);
+
     // Dépenses
     lines.push(['Salaires du personnel communal', -BUDGET.salaires]);
     lines.push(['Fonctionnement', -BUDGET.fonctionnement]);
     if (upkeep) lines.push(['Entretien des ouvrages', -upkeep]);
+    if (S.extraUpkeep) lines.push(['Engagements récurrents (décisions)', -S.extraUpkeep]);
     var ds = debtService();
     if (ds) lines.push(['Remboursement des prêts', -ds]);
 
@@ -610,6 +1148,8 @@
     // Prêt en attente
     if (S.pendingLoan) {
       S.loans.push({ principal: S.pendingLoan, payment: loanPayment(S.pendingLoan), left: LOAN_MONTHS });
+      S.stats.loans++;
+      addVoice(pick(REACT.loan), 'neg');
       S.treasury += S.pendingLoan;
       addLog('🏦 Prêt accordé : ' + fmt(S.pendingLoan) + ' versés. ' + LOAN_MONTHS + ' mensualités de ' + fmt(loanPayment(S.pendingLoan)) + '.', 'good');
       S.pendingLoan = 0;
@@ -620,6 +1160,7 @@
       var pid = S.campaign.pid, pr = PROBLEMS[pid].project;
       var raised = Math.round(pr.cost * diasporaRate() * rnd(0.85, 1.1) / 1000) * 1000;
       S.projects[pid].fund += raised;
+      S.stats.diaspora += raised;
       S.projects[pid].fundAge = 0;
       addLog('🌎 La diaspora a répondu : <b>' + fmt(raised) + '</b> réunis pour « ' + pr.name + ' ». Ces fonds sont affectés à ce seul chantier.', 'good');
       S.campaign = null;
@@ -643,6 +1184,7 @@
         st.status = 'done';
         var pr = PROBLEMS[pid].project;
         applyEffects(pr.effects);
+        addVoice(PRAISE[pid], 'pos');
         addLog('✅ Chantier terminé : « ' + pr.name + ' ». ' + effectsHTML(pr.effects, pr.rev, pr.upkeep), 'good');
         refreshMarker(PROBLEMS[pid].where);
       }
@@ -662,21 +1204,28 @@
     addLog('<b>Bilan de ' + dateLabel(S.month) + '</b> — solde ' + (net >= 0 ? '+' : '') + fmt(net) +
       '<table>' + rows + '</table>', net >= 0 ? '' : 'bad');
     if (ev.text) addLog(ev.text, ev.cls || 'event');
+    laterTexts.forEach(function (l) { addLog(l.text, l.cls || 'event'); });
+    if (ev.flood) S.stats.floods++;
+    if (ev.floodHeld) S.stats.floodsHeld++;
 
     if (S.treasury < 0) {
       addLog("🚨 Trésor négatif : les salaires sont payés en retard. La confiance chute.", 'bad');
       applyEffects({ confiance: -4 });
+      S.stats.broke++;
     }
+    monthlyVoices(ev);
 
     S.month++;
     S.inquiries = INQUIRIES_PER_MONTH;
     if (S.month > MANDATE_MONTHS) S.over = true;
+    S.dilemma = pickDilemma();
     save();
     renderAll();
     if (View) View.refreshAll();
     switchTab('journal');
     if (S.over) showEnd();
-    else if (ev.popup) openModal(ev.popup);
+    else if (ev.popup) openModal(ev.popup + (S.dilemma ? '<div class="row"><button class="btn solid" data-opendilemma="1">Continuer</button></div>' : ''));
+    else if (S.dilemma) openDilemma();
   }
 
   function unresolvedFlood() {
@@ -694,7 +1243,7 @@
       var storm = bad.length >= 2 && Math.random() < 0.3;
       if (!bad.length) {
         return { text: "🌧️ Fortes pluies sur la commune. Les ravines curées et les berges protégées ont tenu : pas d'inondation majeure. Les habitants le remarquent.",
-          cls: 'good', effects: { confiance: 3, securite: 1 } };
+          cls: 'good', effects: { confiance: 3, securite: 1 }, floodHeld: true };
       }
       var n = bad.length * (storm ? 1.5 : 1);
       var names = bad.map(function (pid) { return PROBLEMS[pid].title.toLowerCase(); }).join(', ');
@@ -703,7 +1252,7 @@
       var hint = discoveredBad < bad.length ? ' Certaines causes n\'ont pas encore été identifiées : enquêtez !' : '';
       return {
         text: (storm ? '🌀 <b>Tempête tropicale</b>' : '🌧️ <b>Pluies torrentielles</b>') + ' : inondations dans les quartiers bas. Causes aggravantes : ' + names + '. Intervention d\'urgence du Comité communal de protection civile.' + hint,
-        cls: 'bad', effects: { vie: -0.6 * n, economie: -0.5 * n, securite: -0.3 * n },
+        cls: 'bad', effects: { vie: -0.6 * n, economie: -0.5 * n, securite: -0.3 * n }, flood: true,
         money: -cost, moneyLabel: "Dépenses d'urgence (inondations)",
         popup: storm ? '<p class="kicker">Alerte cyclonique</p><h3>🌀 Tempête tropicale sur le Sud-Est</h3><p>Les rivières sont sorties de leur lit. Les familles de la plaine basse et de Bas-Ville ont été relogées dans les écoles.</p><div class="fact"><b>Le saviez-vous ?</b> La prévention (curage, reboisement, protection des berges) coûte bien moins cher que la réponse aux catastrophes. ' + hint + '</div>' : null
       };
@@ -749,6 +1298,7 @@
     renderCarnet();
     renderChantiers();
     renderJournal();
+    renderVoices();
   }
 
   function renderTop() {
@@ -855,6 +1405,18 @@
     }).join('');
   }
 
+  function renderVoices() {
+    var el = $('#tab-voix');
+    if (el.classList.contains('active')) S.unread = 0;
+    var head = S.dilemma && !S.over ? '<div class="pending-dilemma">⚖️ Une décision vous attend. <button class="btn solid" data-opendilemma="1">Décider</button></div>' : '';
+    el.innerHTML = head + (S.voices.length ? S.voices.map(function (v) {
+      return '<div class="voice ' + v.tone + '"><div class="when">' + dateLabel(Math.min(v.m, MANDATE_MONTHS)) + '</div>' + voiceHTML(v) + '</div>';
+    }).join('') : '<div class="empty">Les habitants ne se sont pas encore exprimés. Leurs réactions arriveront au fil de vos décisions et des mois.</div>');
+    var b = $('#badge-voix');
+    b.textContent = S.unread;
+    b.style.display = S.unread ? '' : 'none';
+  }
+
   function renderLegend() {
     var items = [];
     if (S.layers.eau) items.push(['#1f78d1', 'Rivières'], ['#4aa3e8', 'Ravines'], ['rgba(31,120,209,.4)', 'Zones inondables']);
@@ -866,10 +1428,12 @@
   function switchTab(name) {
     document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === name); });
     document.querySelectorAll('.tab-body').forEach(function (b) { b.classList.toggle('active', b.id === 'tab-' + name); });
+    if (name === 'voix' && S) { S.unread = 0; renderVoices(); save(); }
   }
 
   // ---- Modales ----
-  function openModal(html) {
+  function openModal(html, wide) {
+    $('#modal .modal-box').classList.toggle('wide', !!wide);
     $('#modal-content').innerHTML = html;
     $('#modal').classList.remove('hidden');
   }
@@ -970,24 +1534,84 @@
       '<p><b>1. Enquêtez.</b> Les lieux marqués <b>?</b> cachent peut-être des problèmes. Vous disposez de ' + INQUIRIES_PER_MONTH + ' jours d\'enquête par mois. Chaque découverte rejoint votre <b>Carnet du Maire</b>.</p>' +
       '<p><b>2. Agissez.</b> Après ' + PROBLEMS_TO_UNLOCK + ' découvertes, lancez des chantiers. Le trésor est maigre : mobilisez le <b>prêt bancaire</b>, l\'<b>appel transparent à la diaspora</b> ou le <b>konbit citoyen</b>.</p>' +
       '<p><b>3. Anticipez.</b> La saison cyclonique (juin–novembre) frappe les quartiers mal protégés. Activez le calque 💧 pour voir les risques.</p>' +
+      '<p><b>4. Écoutez et tranchez.</b> Les habitants réagissent à vos décisions (onglet 💬 <b>Voix</b>), et la plupart des mois une <b>décision difficile</b> vous attend : il n\'y a pas de bonne réponse unique.</p>' +
       '<div class="fact"><b>Le saviez-vous ?</b> La mairie ne fait pas tout : santé (MSPP), écoles (MENFP), eau (DINEPA), électricité (EDH), port (APN)… Un bon maire sait coordonner, plaider et cofinancer.</div>' +
       '<div class="row"><button class="btn solid" data-close="1">Commencer le mandat</button></div>');
   }
 
+  // ---- Bilan de fin de mandat ----
   function showEnd() {
     var avg = INDICATORS.reduce(function (a, i) { return a + S.ind[i.k]; }, 0) / INDICATORS.length;
-    var solved = Object.keys(S.projects).filter(done).length;
+    var all = Object.keys(PROBLEMS);
+    var doneList = all.filter(done);
+    var running = all.filter(function (pid) { return S.projects[pid].status === 'running'; });
+    var openFound = S.discovered.filter(function (pid) { return !done(pid); });
+    var hidden = all.filter(function (pid) { return S.discovered.indexOf(pid) < 0; });
+    var c = S.ind.confiance;
+
     var verdict = avg >= 60 ? 'Un mandat remarquable : la commune a changé de visage.' :
       avg >= 45 ? 'Un mandat solide : des progrès visibles, même si beaucoup reste à faire.' :
-        'Un mandat difficile : les contraintes ont pesé lourd. Que feriez-vous autrement ?';
-    openModal('<p class="kicker">Fin du prototype — ' + MANDATE_MONTHS + ' mois</p><h3>Bilan de votre mandat</h3>' +
-      '<table class="kv">' + INDICATORS.map(function (i) { return '<tr><td>' + i.label + '</td><td>' + Math.round(S.ind[i.k]) + ' / 100</td></tr>'; }).join('') +
-      '<tr><td>Problèmes découverts</td><td>' + S.discovered.length + ' / ' + Object.keys(PROBLEMS).length + '</td></tr>' +
-      '<tr><td>Chantiers réalisés</td><td>' + solved + '</td></tr><tr><td>Trésor final</td><td>' + fmt(S.treasury) + '</td></tr>' +
-      '<tr><td>Dette restante</td><td>' + fmt(remainingDebt()) + '</td></tr></table>' +
-      '<p><b>' + verdict + '</b></p>' +
-      '<div class="fact"><b>À retenir :</b> enquêter avant d\'agir, prévenir plutôt que réparer, rendre des comptes pour mériter la confiance, et coordonner avec l\'État et les habitants.</div>' +
-      '<div class="row"><button class="btn solid" data-newgame="1">Nouveau mandat</button><button class="btn" data-close="1">Revoir la carte</button></div>');
+        'Un mandat difficile : les contraintes ont pesé lourd.';
+    var mood = c >= 60 ? 'Les habitants vous font largement confiance : beaucoup vous soutiendraient pour un nouveau mandat.' :
+      c >= 45 ? 'Les avis sont partagés : on reconnaît des efforts, on attend davantage.' :
+        'La confiance s’est érodée : les habitants ont eu du mal à voir des résultats.';
+
+    // Paroles d'habitants : éloges des chantiers réalisés, demande la plus pressante, humeur générale
+    var quotes = [];
+    doneList.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2).forEach(function (pid) { quotes.push([PRAISE[pid], 'pos']); });
+    var worst = openFound.concat(hidden).filter(function (pid) { return S.projects[pid].status !== 'running'; })
+      .sort(function (a, b) { return PROBLEMS[b].sev - PROBLEMS[a].sev; })[0];
+    if (worst) quotes.push([DEMANDS[worst], 'ask']);
+    quotes.push([pick(c < 35 ? MOOD.low : c > 60 ? MOOD.high : MOOD.mid), c < 35 ? 'neg' : c > 60 ? 'pos' : '']);
+
+    var indRows = INDICATORS.map(function (i) {
+      var d = Math.round(S.ind[i.k]) - i.start;
+      return '<tr><td>' + i.label + '</td><td>' + i.start + ' → ' + Math.round(S.ind[i.k]) +
+        ' <span class="' + (d >= 0 ? 'up' : 'down') + '">(' + (d > 0 ? '+' : '') + d + ')</span></td></tr>';
+    }).join('');
+
+    var doneHTML = doneList.length ? '<ul>' + doneList.map(function (pid) {
+      return '<li>' + PROBLEMS[pid].project.name + (S.projects[pid].konbit ? ' <span class="tag sev1">konbit</span>' : '') + '</li>';
+    }).join('') + '</ul>' : '<p>Aucun chantier achevé pendant le mandat.</p>';
+    if (running.length) doneHTML += '<p class="small">En cours à la fin du mandat : ' + running.map(function (pid) { return PROBLEMS[pid].project.name; }).join(' ; ') + '.</p>';
+
+    var choicesHTML = S.choices.length ? '<ul>' + S.choices.map(function (ch) {
+      return '<li><span class="muted">' + dateLabel(ch.m) + '</span> — ' + ch.title + ' : <b>' + ch.label + '</b></li>';
+    }).join('') + '</ul>' : '<p>Aucune décision difficile n’a été tranchée.</p>';
+
+    var openHTML = openFound.filter(function (pid) { return S.projects[pid].status !== 'running'; }).map(function (pid) {
+      return '<li><b>' + PROBLEMS[pid].title + '</b> : ' + WHY[pid] + '.</li>';
+    }).join('');
+    openHTML = openHTML ? '<ul>' + openHTML + '</ul>' : '<p>Tous les problèmes identifiés ont été traités ou sont en chantier.</p>';
+    if (hidden.length) openHTML += '<p><b>' + hidden.length + ' problème(s) n’ont jamais été identifiés</b> : ' +
+      hidden.map(function (pid) { return PROBLEMS[pid].title.toLowerCase(); }).join(' ; ') +
+      '. Ils ont pourtant pesé chaque mois sur la commune : enquêter, c’est déjà gouverner.</p>';
+
+    var st = S.stats;
+    var html = '<p class="kicker">Fin du mandat — ' + dateLabel(1) + ' → ' + dateLabel(MANDATE_MONTHS) + '</p>' +
+      '<h3>Bilan de votre mandat</h3><p><b>' + verdict + '</b></p>' +
+      '<h4>Ce que disent les habitants</h4><p>' + mood + '</p>' +
+      quotes.map(function (q) { return q[0] ? '<div class="voice ' + q[1] + '">' + voiceHTML(q[0]) + '</div>' : ''; }).join('') +
+      '<h4>Les indicateurs de la commune</h4><table class="kv">' + indRows + '</table>' +
+      '<h4>Ce qui a été fait</h4>' + doneHTML +
+      '<table class="kv"><tr><td>Konbits organisés</td><td>' + st.konbit + '</td></tr>' +
+      '<tr><td>Fonds réunis auprès de la diaspora</td><td>' + fmt(st.diaspora) + '</td></tr>' +
+      '<tr><td>Prêts bancaires contractés</td><td>' + st.loans + '</td></tr></table>' +
+      '<h4>Vos grandes décisions</h4>' + choicesHTML +
+      '<h4>Ce qui reste à faire, et pourquoi</h4>' + openHTML +
+      '<h4>Les finances</h4><table class="kv">' +
+      '<tr><td>Trésor final</td><td>' + fmt(S.treasury) + '</td></tr>' +
+      '<tr><td>Dette restante</td><td>' + fmt(remainingDebt()) + '</td></tr>' +
+      '<tr><td>Mois où le transfert de l’État (FGDCT) est arrivé en retard</td><td>' + st.fgdctLate + '</td></tr>' +
+      '<tr><td>Mois avec un trésor négatif (salaires en retard)</td><td>' + st.broke + '</td></tr>' +
+      '<tr><td>Inondations subies / fortes pluies sans dégâts majeurs</td><td>' + st.floods + ' / ' + st.floodsHeld + '</td></tr></table>' +
+      '<div class="fact"><b>Et dans la vraie vie ?</b><ul>' + REAL_FACTS.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="ok-box"><b>Vous étiez à la place du maire.</b> Pendant ' + MANDATE_MONTHS + ' mois, vous avez dû choisir avec un budget serré, ' +
+      'des compétences partagées avec l’État et des habitants qui attendent des résultats. Ce qui n’a pas été réglé ne tient pas à un manque de bonne volonté, ' +
+      'mais aux moyens, à la coordination entre institutions et au temps. La prochaine fois que vous jugerez un élu, vous saurez quelles questions poser : ' +
+      '<i>quel budget ? qui est compétent ? qui paiera l’entretien ?</i></div>' +
+      '<div class="row"><button class="btn solid" data-newgame="1">Nouveau mandat</button><button class="btn" data-close="1">Revoir la carte</button></div>';
+    openModal(html, true);
   }
 
   function bindUI() {
@@ -1029,6 +1653,8 @@
       else if (d.konbit) launchProject(d.konbit, true);
       else if (d.loan) requestLoan(+d.loan);
       else if (d.campaign) startCampaign(d.campaign);
+      else if (d.dilemma) chooseDilemma(+d.dilemma);
+      else if (d.opendilemma) openDilemma();
       else if (d.goto) { closeModal(); switchTab(d.goto); }
       else if (d.fly) { if (View) View.focus(d.fly); }
       else if (d.close) closeModal();
@@ -1070,7 +1696,8 @@
   }
 
   // Exposé pour le débogage et les tests automatisés
-  window.JacmelGame = { state: function () { return S; }, endMonth: function () { endMonth(); }, investigate: function (id) { investigate(id); }, problems: PROBLEMS };
+  window.JacmelGame = { state: function () { return S; }, endMonth: function () { endMonth(); }, investigate: function (id) { investigate(id); }, problems: PROBLEMS,
+    choose: function (i) { chooseDilemma(i); }, dilemmas: DILEMMAS, showEnd: function () { showEnd(); } };
 
   start();
 })();
